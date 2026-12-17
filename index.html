@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O.G Design Studio — تصميم داخلي وخارجي وإظهار معماري</title>
+<meta name="description" content="O.G Design Studio — استوديو تصميم داخلي وخارجي وحدائق وإظهار معماري من طولكرم، فلسطين. نصمّم للفلل والشقق والمحلات والعيادات في فلسطين والخليج.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="O.G Design Studio">
+<meta property="og:description" content="نصمّم المساحة قبل أن تُبنى — تصميم داخلي وخارجي وإظهار معماري.">
+<meta property="og:image" content="assets/work/16/01.webp">
+<link rel="icon" href="assets/og_mono_black.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://image.pollinations.ai">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Zain:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+
+<canvas class="bg-canvas" id="bg" aria-hidden="true"></canvas>
+<div class="cursor" aria-hidden="true"></div>
+<!-- page transition curtain -->
+<div class="curtain" aria-hidden="true"><img src="assets/og_mono_white.png" alt="" width="72" height="72"></div>
+
+<header class="site-header" id="top">
+  <a class="brand" href="#/" aria-label="O.G Design — الرئيسية">
+    <img src="assets/og_name_black.png" alt="O.G Design" width="132" height="40">
+  </a>
+  <nav class="nav" aria-label="القائمة الرئيسية">
+    <a href="#/work">أعمالنا</a>
+    <a href="#/site">الإشراف الميداني</a>
+    <a href="#/about">من نحن</a>
+    <a href="#/consult">استشارة مدفوعة</a>
+    <a class="nav-cta" href="#/start">ابدأ مشروعك</a>
+  </nav>
+  <button class="menu-btn" aria-label="فتح القائمة" aria-expanded="false" aria-controls="mobile-nav">
+    <span></span><span></span>
+  </button>
+</header>
+<nav class="mobile-nav" id="mobile-nav" aria-label="القائمة" hidden>
+  <a href="#/">الرئيسية</a>
+  <a href="#/work">أعمالنا</a>
+  <a href="#/site">الإشراف الميداني</a>
+  <a href="#/about">من نحن</a>
+  <a href="#/consult">استشارة مدفوعة</a>
+  <a href="#/start">ابدأ مشروعك</a>
+</nav>
+
+<main id="main" tabindex="-1">
+
+<!-- ============ HOME ============ -->
+<section class="view" data-view="home">
+  <div class="hero">
+    <div class="hero-media" aria-hidden="true">
+      <img src="assets/work/14/01.webp" alt="" width="1800" height="1350" fetchpriority="high">
+    </div>
+    <div class="hero-copy">
+      <h1 class="hero-title">نصمّم المساحة<br>قبل أن تُبنى.</h1>
+      <p class="hero-sub">استوديو تصميم داخلي وخارجي وإظهار معماري من طولكرم، فلسطين. نرافقك من الفكرة الأولى حتى تسليم المفتاح.</p>
+      <div class="hero-actions">
+        <a class="btn btn-solid" href="#/start">ابدأ مشروعك</a>
+        <a class="btn btn-line" href="#/work">شاهد أعمالنا</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>تصميم داخلي</span><span>واجهات</span><span>حدائق</span><span>إظهار معماري</span><span>مخططات تنفيذية</span><span>إشراف ميداني</span>
+      <span>تصميم داخلي</span><span>واجهات</span><span>حدائق</span><span>إظهار معماري</span><span>مخططات تنفيذية</span><span>إشراف ميداني</span>
+    </div>
+  </div>
+
+  <section class="stats" aria-label="أرقامنا">
+    <div class="stat"><strong><span data-count-to="245">0</span>+</strong><span>شقة سكنية</span></div>
+    <div class="stat"><strong><span data-count-to="49">0</span></strong><span>فيلا سكنية</span></div>
+    <div class="stat"><strong><span data-count-to="39">0</span></strong><span>محلًا تجاريًا</span></div>
+    <div class="stat"><strong><span data-count-to="8">0</span>+</strong><span>سنوات خبرة</span></div>
+  </section>
+
+  <section class="block">
+    <div class="block-head">
+      <h2>تصفّح حسب المساحة</h2>
+    </div>
+    <div class="spaces" id="spaces"></div>
+  </section>
+
+  <section class="block">
+    <div class="block-head">
+      <h2>من أعمالنا</h2>
+      <a class="link" href="#/work">كل المشاريع (<span data-count></span>)</a>
+    </div>
+    <div class="featured" id="featured"></div>
+  </section>
+
+  <section class="block block-stone">
+    <h2>ماذا نقدّم</h2>
+    <ul class="services">
+      <li><h3>استشارة تصميمية</h3><p>جلسة نحدّد فيها الاتجاه الصحيح قبل أن تصرف على التنفيذ.</p></li>
+      <li><h3>تقطيع وتوزيع الفراغات</h3><p>مخطط يحقق أفضل استغلال للمساحة وحركة مريحة داخلها.</p></li>
+      <li><h3>تصميم داخلي كامل</h3><p>هوية واحدة للمكان: خامات، إضاءة، أثاث، وتفاصيل.</p></li>
+      <li><h3>مشاهد ثلاثية الأبعاد</h3><p>رندر واقعي يريك المكان كما سيكون قبل أن يبدأ العمل.</p></li>
+      <li><h3>مخططات تنفيذية</h3><p>لوحات دقيقة يفهمها المقاول والنجار والكهربائي دون اجتهاد.</p></li>
+      <li><h3>الواجهات والحدائق</h3><p>تصميم خارجي ولاندسكيب يكمل لغة الداخل.</p></li>
+    </ul>
+  </section>
+
+  <section class="site-teaser">
+    <div class="site-teaser-copy">
+      <h2>التصميم لا ينتهي على الشاشة.</h2>
+      <p>نتابع مشاريعنا في الموقع: نراجع المقاسات، ونوجّه الفنيين، ونختار الخامات من المعارض والمصانع، حتى يطابق التنفيذ ما صمّمناه.</p>
+      <a class="btn btn-invert" href="#/site">الإشراف الميداني</a>
+    </div>
+    <div class="site-teaser-media">
+      <video autoplay muted loop playsinline preload="metadata" poster="assets/video/site.jpg" width="540" height="960"><source src="assets/video/site.mp4" type="video/mp4"></video>
+      <video autoplay muted loop playsinline preload="metadata" poster="assets/video/factory.jpg" width="540" height="960"><source src="assets/video/factory.mp4" type="video/mp4"></video>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>كيف نعمل</h2>
+    <ol class="process">
+      <li><span class="num">01</span><h3>نسمعك</h3><p>نفهم المكان وطريقة حياتك أو عملك وميزانيتك.</p></li>
+      <li><span class="num">02</span><h3>نخطط</h3><p>نوزّع الفراغات ونثبّت الاتجاه التصميمي.</p></li>
+      <li><span class="num">03</span><h3>نُظهر</h3><p>مشاهد ثلاثية الأبعاد واقعية تعدّلها معنا.</p></li>
+      <li><span class="num">04</span><h3>نوثّق</h3><p>مخططات تنفيذية كاملة وجداول خامات.</p></li>
+      <li><span class="num">05</span><h3>نرافقك</h3><p>إشراف ومتابعة حتى يطابق التنفيذ التصميم.</p></li>
+    </ol>
+  </section>
+
+  <section class="cta-band">
+    <h2>عندك مساحة تحتاج تصميمًا؟</h2>
+    <p>أجب عن أسئلة قصيرة، واختر ذوقك، وشاهد نماذج أولية فورية بالذكاء الاصطناعي.</p>
+    <a class="btn btn-invert" href="#/start">ابدأ الآن</a>
+  </section>
+</section>
+
+<!-- ============ WORK ============ -->
+<section class="view" data-view="work" hidden>
+  <div class="page-head">
+    <h1>أعمالنا</h1>
+    <p>مشاريع صمّمناها لبيوت ومحلات وعيادات في فلسطين.</p>
+  </div>
+  <div class="filters" role="group" aria-label="تصفية المشاريع">
+    <button class="chip is-on" data-filter="all" aria-pressed="true">الكل</button>
+    <button class="chip" data-filter="villa" aria-pressed="false">فلل</button>
+    <button class="chip" data-filter="residential" aria-pressed="false">شقق ومنازل</button>
+    <button class="chip" data-filter="commercial" aria-pressed="false">محلات تجارية</button>
+    <button class="chip" data-filter="medical" aria-pressed="false">عيادات</button>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<!-- ============ FIELD SUPERVISION ============ -->
+<section class="view" data-view="site" hidden>
+  <div class="page-head">
+    <h1>الإشراف الميداني</h1>
+    <p>نرافق المشروع من العظم حتى التسليم. لقطات من زياراتنا للمواقع والمعارض والمصانع، ومن ورشة «أسرار التشطيبات الداخلية» الميدانية.</p>
+  </div>
+  <div class="reels">
+    <figure><video autoplay muted loop playsinline preload="metadata" poster="assets/video/site.jpg" width="540" height="960"><source src="assets/video/site.mp4" type="video/mp4"></video><figcaption>زيارة موقع في مرحلة العظم</figcaption></figure>
+    <figure><video autoplay muted loop playsinline preload="metadata" poster="assets/video/measure.jpg" width="540" height="960"><source src="assets/video/measure.mp4" type="video/mp4"></video><figcaption>رفع المقاسات بالليزر</figcaption></figure>
+    <figure><video autoplay muted loop playsinline preload="metadata" poster="assets/video/factory.jpg" width="540" height="960"><source src="assets/video/factory.mp4" type="video/mp4"></video><figcaption>متابعة تصنيع الحجر والرخام</figcaption></figure>
+    <figure><video autoplay muted loop playsinline preload="metadata" poster="assets/video/garden.jpg" width="540" height="960"><source src="assets/video/garden.mp4" type="video/mp4"></video><figcaption>موقع تنسيق حدائق</figcaption></figure>
+  </div>
+  <section class="block">
+    <h2>ماذا نفعل في الموقع</h2>
+    <ol class="process process-4">
+      <li><span class="num">01</span><h3>نراجع المقاسات</h3><p>نطابق المخططات مع الواقع قبل أن يبدأ أي تصنيع.</p></li>
+      <li><span class="num">02</span><h3>نوجّه الفنيين</h3><p>نشرح التفاصيل للمقاول والنجار والكهربائي على الأرض.</p></li>
+      <li><span class="num">03</span><h3>نختار الخامات</h3><p>نزور المعارض والمصانع معك لنختار الخامة الصحيحة بالسعر الصحيح.</p></li>
+      <li><span class="num">04</span><h3>نستلم المراحل</h3><p>نتحقق من جودة كل مرحلة قبل الانتقال للتي بعدها.</p></li>
+    </ol>
+  </section>
+  <div class="field-grid" id="field-grid"></div>
+  <section class="cta-band">
+    <h2>تحتاج من يتابع تنفيذ مشروعك؟</h2>
+    <p>أخبرنا عن مشروعك والمرحلة التي وصل إليها، ونقترح عليك خطة إشراف مناسبة.</p>
+    <a class="btn btn-invert" href="#/start">ابدأ مشروعك</a>
+  </section>
+</section>
+
+<!-- ============ PROJECT ============ -->
+<section class="view" data-view="project" hidden>
+  <div class="project" id="project"></div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section class="view" data-view="about" hidden>
+  <div class="page-head">
+    <h1>من نحن</h1>
+  </div>
+  <div class="about-intro">
+    <p class="lead">نحن O.G Design Studio، فريق تصميم داخلي وخارجي وإظهار معماري انطلق من طولكرم في فلسطين. نؤمن أن التصميم الجيد يبدأ من فهم الناس الذين سيعيشون في المكان، وأن الهوية الثقافية والتقنية الحديثة يمكن أن تجتمعا في مساحة واحدة.</p>
+    <div class="about-cols">
+      <div>
+        <h2>ما نفعله</h2>
+        <p>نصمّم الفلل والشقق والمحلات التجارية والعيادات والمقاهي، من تقطيع الفراغات حتى المخططات التنفيذية والإشراف. نعمل مباشرة في فلسطين والداخل، وعن بُعد مع عملائنا في الأردن ودول الخليج.</p>
+      </div>
+      <div>
+        <h2>كيف نختلف</h2>
+        <p>ندمج أدوات الذكاء الاصطناعي في مراحل البحث والإظهار لنختصر وقتك ونريك بدائل أكثر، بينما يبقى القرار التصميمي بيد فريقنا وخبرته.</p>
+      </div>
+    </div>
+  </div>
+
+  <article class="ceo" aria-labelledby="ceo-name">
+    <div class="ceo-photo">
+      <img id="ceo-img" src="assets/othman.webp" alt="المصمم عثمان غول، مؤسس ومدير O.G Design Studio" width="800" height="1000" loading="lazy">
+      <div class="ceo-mono" aria-hidden="true"><img src="assets/og_mono_white.png" alt="" width="120" height="120"></div>
+    </div>
+    <div class="ceo-body">
+      <p class="ceo-role">المؤسس والمدير التنفيذي</p>
+      <h2 id="ceo-name">عثمان غول<span lang="en" translate="no"> Othman Ghoul</span></h2>
+      <p class="ceo-tags" lang="en" translate="no">Designer | Researcher | Educator | AI Trainer</p>
+      <p>عثمان محمد أحمد غول مصمم داخلي وباحث ماجستير ومحاضر جامعي ومدرب دولي في التصميم الداخلي وتوظيف الذكاء الاصطناعي، من مدينة طولكرم. أسّس O.G Design Studio ويديره، وأسّس O.G Academy للتعليم والتدريب المهني، ويملك خبرة مهنية في التصميم الداخلي تزيد على ثماني سنوات.</p>
+      <h3>المسيرة الأكاديمية</h3>
+      <ul class="plain">
+        <li>محاضر في قسم التصميم الداخلي بكلية الفنون الجميلة، جامعة النجاح الوطنية.</li>
+        <li>محاضر في جامعة فلسطين التقنية – خضوري، وفي كلية الروضة الجامعية.</li>
+        <li>مقرر لجنة الأنشطة في كلية الفنون الجميلة بجامعة النجاح الوطنية.</li>
+        <li>عضو نقابة المدربين الفلسطينيين، لجنة المؤتمرات والتبادل المعرفي.</li>
+        <li>مؤسس ومدرب برنامج «المصمم الذكي» لدمج الذكاء الاصطناعي في العملية التصميمية، الذي وصل إلى نسخته السادسة عشرة عام 2026.</li>
+      </ul>
+      <h3>البحث العلمي</h3>
+      <p>نشر بالاشتراك مع الأستاذ الدكتور هاني خليل الفران بحث «أهمية تعزيز محددات الهوية الثقافية الفلسطينية في التصميم الداخلي للمسكن: دراسة تحليلية لمنزل سفير فلسطين بالأردن» في مجلة جامعة النجاح للأبحاث – العلوم الإنسانية (أكتوبر 2025)، وهي مجلة محكّمة ضمن قاعدة Scopus.</p>
+      <p class="ceo-links">
+        <a class="link" href="https://journals.najah.edu/media/journals/full_texts/b-109.pdf" target="_blank" rel="noopener">اقرأ البحث</a>
+        <a class="link" href="https://nn.najah.edu/news/Alnajah-news/2025/10/14/537514/" target="_blank" rel="noopener">خبر جامعة النجاح</a>
+        <a class="link" href="https://www.linkedin.com/in/othmanghoul/" target="_blank" rel="noopener">LinkedIn</a>
+      </p>
+      <h3>مؤسسات وبرامج أسّسها</h3>
+      <dl class="orgs">
+        <div><dt>O.G Design Studio</dt><dd>التصميم الداخلي والخارجي والإظهار المعماري</dd></div>
+        <div><dt>O.G Academy</dt><dd>التعليم والتدريب المهني في التصميم والذكاء الاصطناعي</dd></div>
+        <div><dt>المصمم الذكي</dt><dd>برنامج تدريبي لدمج الذكاء الاصطناعي بالتصميم</dd></div>
+        <div><dt>أسرار التشطيبات الداخلية</dt><dd>برنامج يربط المعرفة التصميمية بالتنفيذ</dd></div>
+      </dl>
+    </div>
+  </article>
+</section>
+
+<!-- ============ START (questionnaire) ============ -->
+<section class="view" data-view="start" hidden>
+  <div class="page-head">
+    <h1>ابدأ مشروعك</h1>
+    <p>أسئلة قصيرة نحتاجها لنفهم مشروعك. تستغرق حوالي 4 دقائق، ونتواصل معك بعدها على واتساب.</p>
+  </div>
+  <div class="wizard" id="wizard">
+    <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+    <p class="step-count" id="step-count" aria-live="polite"></p>
+    <form id="brief" novalidate></form>
+  </div>
+</section>
+
+<!-- ============ CONSULT ============ -->
+<section class="view" data-view="consult" hidden>
+  <div class="consult">
+    <div class="consult-intro">
+      <h1>استشارة مدفوعة<br>ساعة كاملة عبر Zoom</h1>
+      <p class="price"><span class="price-num" data-price></span> دولار / ساعة</p>
+      <p>جلسة مباشرة مع فريقنا لحل مشكلة قائمة في مشروعك أو لتثبيت الاتجاه قبل أن تبدأ: توزيع الفراغات، اختيار الخامات، الإضاءة، الألوان، أو مراجعة تصميم موجود.</p>
+      <ul class="plain">
+        <li>تختار موعدين مناسبين، ونؤكد أحدهما على واتساب.</li>
+        <li>نرسل لك طريقة الدفع على واتساب، ثم رابط Zoom بعد الدفع.</li>
+        <li>أرسل صور المكان أو المخططات قبل الجلسة لنستفيد من كل دقيقة.</li>
+      </ul>
+    </div>
+    <form class="consult-form" id="consult-form" novalidate>
+      <h2>احجز جلستك</h2>
+      <div class="field"><label for="c-name">الاسم الثلاثي</label><input id="c-name" name="name" autocomplete="name" required placeholder="مثال: محمد أحمد علي…"><p class="err" hidden></p></div>
+      <div class="row2">
+        <div class="field"><label for="c-wa">رقم واتساب مع المقدمة</label><input id="c-wa" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required placeholder="+970 59…"><p class="err" hidden></p></div>
+        <div class="field"><label for="c-email">البريد الإلكتروني</label><input id="c-email" name="email" type="email" autocomplete="email" spellcheck="false" dir="ltr" required placeholder="name@example.com"><p class="err" hidden></p></div>
+      </div>
+      <div class="field"><label for="c-type">نوع المشروع</label>
+        <select id="c-type" name="projectType" required>
+          <option value="">اختر…</option><option>فيلا</option><option>شقة</option><option>منزل مستقل</option><option>محل تجاري</option><option>مطعم أو كافيه</option><option>عيادة أو مركز طبي</option><option>مكتب</option><option>أخرى</option>
+        </select><p class="err" hidden></p></div>
+      <div class="field"><label for="c-details">تفاصيل المشروع</label><textarea id="c-details" name="details" rows="3" required placeholder="المساحة، الموقع، المرحلة الحالية…"></textarea><p class="err" hidden></p></div>
+      <div class="field"><label for="c-problem">المشكلة أو السؤال الذي تريد حله <span class="opt">(اختياري)</span></label><textarea id="c-problem" name="problem" rows="3" placeholder="مثال: الصالة ضيقة ولا أعرف كيف أوزع الأثاث…"></textarea></div>
+      <div class="row2">
+        <div class="field"><label for="c-d1">الموعد المفضل</label><input id="c-d1" name="slot1" type="datetime-local" required><p class="err" hidden></p></div>
+        <div class="field"><label for="c-d2">موعد بديل <span class="opt">(اختياري)</span></label><input id="c-d2" name="slot2" type="datetime-local"></div>
+      </div>
+      <p class="hint" id="tz-hint"></p>
+      <button class="btn btn-solid btn-block" type="submit">احجز الاستشارة</button>
+      <p class="form-status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+<!-- ============ THANKS ============ -->
+<section class="view" data-view="thanks" hidden>
+  <div class="thanks">
+    <h1 id="thanks-title">وصلنا طلبك.</h1>
+    <p id="thanks-text">سنراجع التفاصيل ونتواصل معك على واتساب خلال يوم عمل.</p>
+    <div class="hero-actions">
+      <a class="btn btn-solid" id="thanks-wa" href="#" target="_blank" rel="noopener">أرسل الملخص على واتساب</a>
+      <a class="btn btn-line" href="#/work">تصفح أعمالنا</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="foot-top">
+    <img src="assets/og_name_white.png" alt="O.G Design" width="150" height="45" loading="lazy">
+    <p>نصمّم المساحة قبل أن تُبنى.</p>
+  </div>
+  <div class="foot-cols">
+    <div>
+      <h2>تواصل</h2>
+      <p><a data-wa href="#" target="_blank" rel="noopener">واتساب <span dir="ltr" data-wa-num></span></a></p>
+      <p><a data-mail href="#">البريد الإلكتروني</a></p>
+      <p>طولكرم، فلسطين — ونعمل عن بُعد مع الخليج.</p>
+    </div>
+    <div>
+      <h2>تابعنا</h2>
+      <ul class="socials" id="socials"></ul>
+    </div>
+    <div>
+      <h2>صفحات</h2>
+      <p><a href="#/work">أعمالنا</a></p>
+      <p><a href="#/site">الإشراف الميداني</a></p>
+      <p><a href="#/about">من نحن</a></p>
+      <p><a href="#/start">ابدأ مشروعك</a></p>
+      <p><a href="#/consult">استشارة مدفوعة</a></p>
+    </div>
+  </div>
+  <p class="copy">© <span id="year"></span> O.G Design Studio</p>
+</footer>
+
+<a class="wa-float" data-wa href="#" target="_blank" rel="noopener" aria-label="راسلنا على واتساب">
+  <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.6-.3Z"/></svg>
+</a>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="عرض الصورة" hidden>
+  <button class="lb-close" aria-label="إغلاق">×</button>
+  <button class="lb-prev" aria-label="الصورة السابقة">‹</button>
+  <img alt="" id="lb-img">
+  <button class="lb-next" aria-label="الصورة التالية">›</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="assets/config.js" defer></script>
+<script src="assets/projects.js" defer></script>
+<script src="assets/js/brief-data.js" defer></script>
+<script src="assets/js/live.js" defer></script>
+<script src="assets/js/app.js" defer></script>
+</body>
+</html>
