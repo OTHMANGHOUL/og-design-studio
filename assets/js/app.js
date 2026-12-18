@@ -6,14 +6,36 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const hasGsap = () => !!window.gsap && !reduce;
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const CAT = { villa: "فلل", residential: "شقق ومنازل", commercial: "محلات تجارية", medical: "عيادات" };
+
+  /* ---------------- language helpers ---------------- */
+  const EN = window.LANG === "en";
+  const T = (ar, en) => (EN ? en : ar);
+  const LOCALE = EN ? "en" : "ar";
+  const RTL = !EN;
+  // values sent to the studio stay Arabic; DICT maps them to English for display
+  const DICT = {};
+  const opt = (ar, en) => { if (en) DICT[ar] = en; return [ar, T(ar, en)]; };
+  const lab = (v) => (EN && DICT[v]) || v;
+  B.spaceTypes.forEach(([a, , e]) => (DICT[a] = e));
+  B.rooms.forEach(([a, , e]) => (DICT[a] = e));
+  B.stages.forEach(([a, e]) => (DICT[a] = e));
+  B.countries.forEach(([a, e]) => (DICT[a] = e));
+  B.services.forEach(([, a, , e]) => (DICT[a] = e));
+  B.scopes.forEach(([, a, e]) => (DICT[a] = e));
+  B.styles.forEach((s) => (DICT[s.ar] = s.en));
+  B.palettes.forEach((p) => (DICT[p.ar] = p.en));
+
+  const CAT = EN
+    ? { villa: "Villas", residential: "Apartments & homes", commercial: "Shops", medical: "Clinics" }
+    : { villa: "فلل", residential: "شقق ومنازل", commercial: "محلات تجارية", medical: "عيادات" };
+  const pname = (p) => T(p.ar, p.en);
   const waLink = (text) => `https://wa.me/${C.whatsapp}${text ? "?text=" + encodeURIComponent(text) : ""}`;
 
   /* ---------------- static bits ---------------- */
   $("#year").textContent = new Date().getFullYear();
-  $$("[data-count]").forEach((e) => (e.textContent = new Intl.NumberFormat("ar").format(P.length)));
+  $$("[data-count]").forEach((e) => (e.textContent = new Intl.NumberFormat(LOCALE).format(P.length)));
   $$("[data-price]").forEach((e) => (e.textContent = C.consultPriceUSD));
-  $$("[data-wa]").forEach((a) => (a.href = waLink("مرحبًا O.G Design، أود الاستفسار عن مشروع.")));
+  $$("[data-wa]").forEach((a) => (a.href = waLink(T("مرحبًا O.G Design، أود الاستفسار عن مشروع.", "Hello O.G Design, I’d like to ask about a project."))));
   $$("[data-wa-num]").forEach((e) => (e.textContent = C.whatsappDisplay));
   $$("[data-mail]").forEach((a) => (a.href = "mailto:" + C.email));
 
@@ -38,8 +60,8 @@
   /* ---------------- portfolio ---------------- */
   const card = (p, lazy = true) => `
     <a class="card" href="#/work/${p.id}" data-cat="${p.cat}">
-      <img src="${p.thumb}" alt="${esc(p.ar)}" width="900" height="${Math.round(900 * p.ratio)}" ${lazy ? 'loading="lazy"' : ""} decoding="async">
-      <span class="cap"><strong>${esc(p.ar)}</strong><small>${CAT[p.cat]}</small></span>
+      <img src="${p.thumb}" alt="${esc(pname(p))}" width="900" height="${Math.round(900 * p.ratio)}" ${lazy ? 'loading="lazy"' : ""} decoding="async">
+      <span class="cap"><strong>${esc(pname(p))}</strong><small>${CAT[p.cat]}</small></span>
     </a>`;
   const FEATURED = [16, 14, 20];
   $("#featured").innerHTML = FEATURED.map((id) => P.find((p) => p.id === id)).filter(Boolean).map((p) => card(p)).join("");
@@ -63,47 +85,49 @@
     const i = P.findIndex((p) => p.id === id);
     if (i < 0) return false;
     const p = P[i], prev = P[(i - 1 + P.length) % P.length], next = P[(i + 1) % P.length];
+    const other = EN ? p.ar : p.en;
     $("#project").innerHTML = `
       <div class="project-head">
-        <div><h1>${esc(p.ar)}</h1><p class="en" lang="en" translate="no">${esc(p.en)}</p></div>
+        <div><h1>${esc(pname(p))}</h1><p class="en" lang="${EN ? "ar" : "en"}" translate="no">${esc(other)}</p></div>
         <div class="project-meta">
           <span class="chip is-on" aria-hidden="true">${CAT[p.cat]}</span>
-          ${p.behance ? `<a class="btn btn-line" href="${p.behance}" target="_blank" rel="noopener">المشروع كاملًا على Behance</a>` : ""}
-          <a class="btn btn-solid" href="#/start">صمّم مشروعًا مشابهًا</a>
+          ${p.behance ? `<a class="btn btn-line" href="${p.behance}" target="_blank" rel="noopener">${T("المشروع كاملًا على Behance", "Full project on Behance")}</a>` : ""}
+          <a class="btn btn-solid" href="#/start">${T("صمّم مشروعًا مشابهًا", "Design something similar")}</a>
         </div>
       </div>
-      <div class="gallery">${p.images.map((src, k) => `<button type="button" data-k="${k}" aria-label="تكبير الصورة ${k + 1}"><img src="${src}" alt="${esc(p.ar)} – لقطة ${k + 1}" width="1800" height="${Math.round(1800 * p.ratio)}" ${k ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></button>`).join("")}</div>
-      <nav class="project-nav" aria-label="مشاريع أخرى">
-        <a href="#/work/${prev.id}"><small>المشروع السابق</small><strong>${esc(prev.ar)}</strong></a>
-        <a href="#/work/${next.id}" style="text-align:left"><small>المشروع التالي</small><strong>${esc(next.ar)}</strong></a>
+      <div class="gallery">${p.images.map((src, k) => `<button type="button" data-k="${k}" aria-label="${T("تكبير الصورة", "Enlarge image")} ${k + 1}"><img src="${src}" alt="${esc(pname(p))} – ${T("لقطة", "view")} ${k + 1}" width="1800" height="${Math.round(1800 * p.ratio)}" ${k ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></button>`).join("")}</div>
+      <nav class="project-nav" aria-label="${T("مشاريع أخرى", "More projects")}">
+        <a href="#/work/${prev.id}"><small>${T("المشروع السابق", "Previous project")}</small><strong>${esc(pname(prev))}</strong></a>
+        <a href="#/work/${next.id}"><small>${T("المشروع التالي", "Next project")}</small><strong>${esc(pname(next))}</strong></a>
       </nav>`;
     lbList = p.images;
     $$(".gallery button").forEach((b) => b.addEventListener("click", () => openLb(+b.dataset.k, b)));
-    document.title = `${p.ar} — O.G Design Studio`;
+    document.title = `${pname(p)} — O.G Design Studio`;
     return true;
   };
   const lb = $("#lightbox"), lbImg = $("#lb-img");
-  const showLb = () => { lbImg.src = lbList[lbIdx]; lbImg.alt = `صورة ${lbIdx + 1} من ${lbList.length}`; };
+  const showLb = () => { lbImg.src = lbList[lbIdx]; lbImg.alt = T(`صورة ${lbIdx + 1} من ${lbList.length}`, `Image ${lbIdx + 1} of ${lbList.length}`); };
   const openLb = (k, from) => { lbIdx = k; lbReturn = from; showLb(); lb.hidden = false; document.body.style.overflow = "hidden"; $(".lb-close").focus(); };
   const closeLb = () => { lb.hidden = true; document.body.style.overflow = ""; lbReturn?.focus(); };
   const stepLb = (d) => { lbIdx = (lbIdx + d + lbList.length) % lbList.length; showLb(); };
   $(".lb-close").addEventListener("click", closeLb);
-  $(".lb-prev").addEventListener("click", () => stepLb(1));   // RTL: right arrow = previous visually
-  $(".lb-next").addEventListener("click", () => stepLb(-1));
+  // "prev" sits on the start side: right in Arabic, left in English
+  $(".lb-prev").addEventListener("click", () => stepLb(RTL ? 1 : -1));
+  $(".lb-next").addEventListener("click", () => stepLb(RTL ? -1 : 1));
   lb.addEventListener("click", (e) => { if (e.target === lb) closeLb(); });
   document.addEventListener("keydown", (e) => {
     if (lb.hidden) return;
     if (e.key === "Escape") closeLb();
-    if (e.key === "ArrowLeft") stepLb(1);
-    if (e.key === "ArrowRight") stepLb(-1);
+    if (e.key === "ArrowLeft") stepLb(RTL ? 1 : -1);
+    if (e.key === "ArrowRight") stepLb(RTL ? -1 : 1);
   });
 
   /* ---------------- spaces, chip counts, field gallery ---------------- */
   const SPACES = [
-    { cat: "residential", title: "شقق ومنازل", note: "أكثر من 245 شقة سكنية", cover: 3 },
-    { cat: "villa", title: "فلل", note: "49 فيلا سكنية", cover: 16 },
-    { cat: "commercial", title: "محلات تجارية", note: "39 محلًا تجاريًا", cover: 20 },
-    { cat: "medical", title: "عيادات", note: "عيادات ومراكز طبية", cover: 1 }
+    { cat: "residential", title: T("شقق ومنازل", "Apartments & homes"), note: T("أكثر من 245 شقة سكنية", "245+ apartments"), cover: 3 },
+    { cat: "villa", title: T("فلل", "Villas"), note: T("49 فيلا سكنية", "49 villas"), cover: 16 },
+    { cat: "commercial", title: T("محلات تجارية", "Shops"), note: T("39 محلًا تجاريًا", "39 shops"), cover: 20 },
+    { cat: "medical", title: T("عيادات", "Clinics"), note: T("عيادات ومراكز طبية", "Clinics & medical centres"), cover: 1 }
   ];
   $("#spaces").innerHTML = SPACES.map((s) => {
     const p = P.find((x) => x.id === s.cover) || P.find((x) => x.cat === s.cat);
@@ -114,17 +138,27 @@
     c.insertAdjacentHTML("beforeend", `<span class="n" aria-hidden="true">${n}</span>`);
   });
   const FIELD = Array.from({ length: 18 }, (_, i) => `assets/field/${String(i + 1).padStart(2, "0")}.webp`);
-  $("#field-grid").innerHTML = FIELD.map((src, k) => `<button type="button" data-k="${k}" aria-label="تكبير صورة الموقع ${k + 1}"><img src="${src}" alt="لقطة من الإشراف الميداني ${k + 1}" width="900" height="1600" loading="lazy" decoding="async"></button>`).join("");
+  $("#field-grid").innerHTML = FIELD.map((src, k) => `<button type="button" data-k="${k}" aria-label="${T("تكبير صورة الموقع", "Enlarge site photo")} ${k + 1}"><img src="${src}" alt="${T("لقطة من الإشراف الميداني", "Site supervision photo")} ${k + 1}" width="900" height="1600" loading="lazy" decoding="async"></button>`).join("");
   $$("#field-grid button").forEach((b) => b.addEventListener("click", () => { lbList = FIELD; openLb(+b.dataset.k, b); }));
 
   /* ---------------- mobile menu ---------------- */
   const menuBtn = $(".menu-btn"), mnav = $("#mobile-nav");
-  const setMenu = (open) => { menuBtn.setAttribute("aria-expanded", open); mnav.hidden = !open; document.body.style.overflow = open ? "hidden" : ""; };
+  const setMenu = (open) => {
+    menuBtn.setAttribute("aria-expanded", open); mnav.hidden = !open; document.body.style.overflow = open ? "hidden" : "";
+    menuBtn.setAttribute("aria-label", open ? T("إغلاق القائمة", "Close menu") : T("فتح القائمة", "Open menu"));
+  };
   menuBtn.addEventListener("click", () => setMenu(menuBtn.getAttribute("aria-expanded") !== "true"));
   $$("#mobile-nav a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !mnav.hidden) { setMenu(false); menuBtn.focus(); } });
+  matchMedia("(min-width: 1061px)").addEventListener?.("change", (e) => { if (e.matches) setMenu(false); });
 
   /* ---------------- router + curtain transition ---------------- */
-  const TITLES = { home: "O.G Design Studio — تصميم داخلي وخارجي وإظهار معماري", work: "أعمالنا — O.G Design Studio", site: "الإشراف الميداني — O.G Design Studio", about: "من نحن — O.G Design Studio", start: "ابدأ مشروعك — O.G Design Studio", consult: "استشارة مدفوعة — O.G Design Studio", thanks: "شكرًا — O.G Design Studio" };
+  const S = " — O.G Design Studio";
+  const TITLES = {
+    home: T("O.G Design Studio — تصميم داخلي وخارجي وإظهار معماري", "O.G Design Studio — Interior, exterior & architectural visualization"),
+    work: T("أعمالنا", "Our work") + S, site: T("الإشراف الميداني", "Site supervision") + S, about: T("من نحن", "About us") + S,
+    start: T("ابدأ مشروعك", "Start your project") + S, consult: T("استشارة مدفوعة", "Paid consultation") + S, thanks: T("شكرًا", "Thank you") + S
+  };
   let current = null, busy = false, first = true;
   const parse = () => {
     const h = location.hash.replace(/^#\/?/, "");
@@ -198,6 +232,7 @@
     payload.submittedAt = new Date().toISOString();
     payload.page = location.href;
     payload.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    payload.language = EN ? "English" : "العربية";
     if (!C.endpoint) throw new Error("no-endpoint");
     await fetch(C.endpoint, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
   }
@@ -207,15 +242,22 @@
     $("#thanks-wa").href = waLink(waText);
     location.hash = "#/thanks";
   };
+  const failMsg = (err, what) => (err.message === "no-endpoint"
+    ? T(`${what} عبر الموقع غير مفعّل بعد. أرسل طلبك على واتساب.`, "Sending from the website isn’t active yet. Please send your request on WhatsApp.")
+    : T("لم يصل الطلب بسبب مشكلة في الاتصال. حاول مرة أخرى أو أرسله على واتساب.", "Your request didn’t go through because of a connection problem. Try again or send it on WhatsApp."));
+  const waBtn = (wa) => ` <a class="link" href="${waLink(wa)}" target="_blank" rel="noopener">${T("أرسل على واتساب", "Send on WhatsApp")}</a>`;
 
   /* ---------------- consultation form ---------------- */
   const cf = $("#consult-form");
+  const PROJECT_TYPES = [opt("فيلا", "Villa"), opt("شقة", "Apartment"), opt("منزل مستقل", "Detached house"), opt("محل تجاري", "Shop"), opt("مطعم أو كافيه", "Restaurant or café"), opt("عيادة أو مركز طبي", "Clinic or medical centre"), opt("مكتب", "Office"), opt("أخرى", "Other")];
+  $("#c-type").innerHTML = `<option value="">${T("اختر…", "Choose…")}</option>` + PROJECT_TYPES.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("");
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  $("#tz-hint").textContent = `المواعيد بتوقيتك المحلي (${tz}). نعمل عادة من 10 صباحًا حتى 9 مساءً بتوقيت فلسطين.`;
+  $("#tz-hint").textContent = T(`المواعيد بتوقيتك المحلي (${tz}). نعمل عادة من 10 صباحًا حتى 9 مساءً بتوقيت فلسطين.`, `Times are in your local time zone (${tz}). We usually work 10 am to 9 pm Palestine time.`);
   const minDate = new Date(Date.now() + 24 * 3600e3); minDate.setMinutes(0);
   const toLocalInput = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
   $$('#consult-form input[type=datetime-local]').forEach((i) => (i.min = toLocalInput(minDate)));
-  const fmtSlot = (v) => v ? new Intl.DateTimeFormat("ar", { dateStyle: "full", timeStyle: "short" }).format(new Date(v)) : "";
+  // the studio reads the sheet in Arabic, so slots are always written in Arabic there
+  const fmtSlot = (v, loc = "ar") => v ? new Intl.DateTimeFormat(loc, { dateStyle: "full", timeStyle: "short" }).format(new Date(v)) : "";
 
   const setErr = (field, msg) => {
     const box = field.closest(".field") || field.closest("fieldset");
@@ -226,11 +268,12 @@
     if (field.setAttribute) field.setAttribute("aria-invalid", !!msg);
   };
   const validators = {
-    name: (v) => v.trim().split(/\s+/).length >= 3 ? "" : "اكتب الاسم الثلاثي، مثال: محمد أحمد علي.",
-    whatsapp: (v) => /^\+?[\d\s-]{9,16}$/.test(v.trim()) ? "" : "اكتب رقم واتساب صحيح مع مقدمة الدولة، مثال: ‎+970 59 000 0000.",
-    email: (v, req) => !v.trim() ? (req ? "اكتب بريدك الإلكتروني لنرسل لك رابط Zoom." : "") : (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? "" : "صيغة البريد غير صحيحة، مثال: name@example.com."),
-    required: (v) => v.trim() ? "" : "هذا الحقل مطلوب."
+    name: (v) => v.trim().split(/\s+/).length >= 3 ? "" : T("اكتب الاسم الثلاثي، مثال: محمد أحمد علي.", "Write your full name (three parts), e.g. Mohammad Ahmad Ali."),
+    whatsapp: (v) => /^\+?[\d\s-]{9,16}$/.test(v.trim()) ? "" : T("اكتب رقم واتساب صحيح مع مقدمة الدولة، مثال: ‎+970 59 000 0000.", "Enter a valid WhatsApp number with country code, e.g. +970 59 000 0000."),
+    email: (v, req) => !v.trim() ? (req ? T("اكتب بريدك الإلكتروني لنرسل لك رابط Zoom.", "Enter your email so we can send you the Zoom link.") : "") : (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? "" : T("صيغة البريد غير صحيحة، مثال: name@example.com.", "That email doesn’t look right, e.g. name@example.com.")),
+    required: (v) => v.trim() ? "" : T("هذا الحقل مطلوب.", "This field is required.")
   };
+  const consultBtnText = T("احجز الاستشارة", "Book the consultation");
   cf.addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = cf.elements; let firstBad = null;
@@ -240,24 +283,28 @@
     check(f.email, validators.email(f.email.value, true));
     check(f.projectType, validators.required(f.projectType.value));
     check(f.details, validators.required(f.details.value));
-    check(f.slot1, f.slot1.value ? "" : "اختر الموعد المفضل.");
+    check(f.slot1, f.slot1.value ? "" : T("اختر الموعد المفضل.", "Choose your preferred time."));
     if (firstBad) { firstBad.focus(); return; }
     const btn = cf.querySelector("button[type=submit]"), status = cf.querySelector(".form-status");
-    btn.disabled = true; btn.textContent = "جارٍ الحجز…"; status.textContent = "";
+    btn.disabled = true; btn.textContent = T("جارٍ الحجز…", "Booking…"); status.textContent = "";
     const data = {
       type: "consultation", name: f.name.value.trim(), whatsapp: f.whatsapp.value.trim(), email: f.email.value.trim(),
       projectType: f.projectType.value, details: f.details.value.trim(), problem: f.problem.value.trim(),
       slot1: fmtSlot(f.slot1.value), slot2: fmtSlot(f.slot2.value), priceUSD: C.consultPriceUSD
     };
-    const wa = `مرحبًا O.G Design، حجزت استشارة مدفوعة (${C.consultPriceUSD}$ / ساعة عبر Zoom).\nالاسم: ${data.name}\nالمشروع: ${data.projectType}\nالموعد المفضل: ${data.slot1}${data.slot2 ? "\nموعد بديل: " + data.slot2 : ""}`;
+    const s1 = fmtSlot(f.slot1.value, LOCALE), s2 = fmtSlot(f.slot2.value, LOCALE);
+    const wa = T(
+      `مرحبًا O.G Design، حجزت استشارة مدفوعة (${C.consultPriceUSD}$ / ساعة عبر Zoom).\nالاسم: ${data.name}\nالمشروع: ${data.projectType}\nالموعد المفضل: ${s1}${s2 ? "\nموعد بديل: " + s2 : ""}`,
+      `Hello O.G Design, I booked a paid consultation ($${C.consultPriceUSD} / hour on Zoom).\nName: ${data.name}\nProject: ${lab(data.projectType)}\nPreferred time: ${s1}${s2 ? "\nAlternative: " + s2 : ""}`);
     try {
       await send(data);
       cf.reset();
-      goThanks("وصلنا طلب الاستشارة.", "سنؤكد موعدك على واتساب ونرسل لك طريقة الدفع، ثم رابط Zoom بعد الدفع.", wa);
+      goThanks(T("وصلنا طلب الاستشارة.", "We’ve received your consultation request."),
+        T("سنؤكد موعدك على واتساب ونرسل لك طريقة الدفع، ثم رابط Zoom بعد الدفع.", "We’ll confirm your time on WhatsApp and send the payment method, then the Zoom link once paid."), wa);
     } catch (err) {
-      status.textContent = err.message === "no-endpoint" ? "الحجز عبر الموقع غير مفعّل بعد. أرسل طلبك على واتساب وسنؤكد موعدك." : "لم يصل الطلب بسبب مشكلة في الاتصال. حاول مرة أخرى أو أرسله على واتساب.";
-      status.insertAdjacentHTML("beforeend", ` <a class="link" href="${waLink(wa)}" target="_blank" rel="noopener">أرسل على واتساب</a>`);
-    } finally { btn.disabled = false; btn.textContent = "احجز الاستشارة"; }
+      status.textContent = failMsg(err, T("الحجز", "Booking"));
+      status.insertAdjacentHTML("beforeend", waBtn(wa));
+    } finally { btn.disabled = false; btn.textContent = consultBtnText; }
   });
 
   /* ---------------- project questionnaire (wizard) ---------------- */
@@ -267,91 +314,103 @@
     let step = state._step || 0, mounted = false;
     const save = () => { state._step = step; localStorage.setItem(KEY, JSON.stringify(state)); };
     const form = $("#brief");
+    const OPTIONAL = `<span class="opt">${T("(اختياري)", "(optional)")}</span>`;
+    const CHOOSE = `<option value="">${T("اختر…", "Choose…")}</option>`;
 
-    const pills = (name, items, type = "radio") => `<div class="options">${items.map((it) => {
-      const [val, label] = Array.isArray(it) ? it : [it, it];
-      return `<label class="opt-pill"><input type="${type}" name="${name}" value="${esc(val)}"><span>${esc(label)}</span></label>`;
-    }).join("")}</div>`;
+    // items: [value, label] pairs; values stay Arabic
+    const pills = (name, items, type = "radio") => `<div class="options">${items.map(([val, label]) =>
+      `<label class="opt-pill"><input type="${type}" name="${name}" value="${esc(val)}"><span>${esc(label)}</span></label>`).join("")}</div>`;
+    const options = (items) => items.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("");
+
+    const FLOORS = [opt("طابق واحد", "One floor"), opt("طابقان", "Two floors"), opt("ثلاثة طوابق", "Three floors"), opt("أربعة طوابق أو أكثر", "Four floors or more"), opt("جزء من طابق (شقة أو محل)", "Part of a floor (apartment or shop)")];
+    const EXTRA = [opt("قبو", "Basement"), opt("روف", "Roof"), opt("قبو وروف", "Basement & roof")];
+    const GARDEN = [opt("نعم، حديقة", "Yes, a garden"), opt("ساحة أو تراس فقط", "Only a yard or terrace"), opt("لا يوجد", "None")];
+    const NEIGH = [opt("لا، المبنى مستقل", "No, it’s detached"), opt("من جهة واحدة", "On one side"), opt("من جهتين", "On two sides"), opt("من ثلاث جهات", "On three sides"), opt("داخل عمارة", "Inside a building")];
+    const FACING = [opt("الشمال", "North"), opt("الجنوب", "South"), opt("الشرق", "East"), opt("الغرب", "West"), opt("لا أعرف", "Not sure")];
+    const NATURE = [opt("داخل المدينة", "City centre"), opt("ضاحية هادئة", "Quiet suburb"), opt("قرية أو ريف", "Village or countryside"), opt("إطلالة جبلية", "Mountain view"), opt("قريب من البحر", "Near the sea")];
+    const TIMELINE = [opt("فورًا", "Right away"), opt("خلال شهر", "Within a month"), opt("خلال 1–3 أشهر", "In 1–3 months"), opt("بعد 3 أشهر", "After 3 months"), opt("ما زلت أستكشف", "Still exploring")];
+    const BUDGET = [opt("أقل من 10,000$", "Under $10,000"), opt("10,000–30,000$", "$10,000–30,000"), opt("30,000–70,000$", "$30,000–70,000"), opt("70,000–150,000$", "$70,000–150,000"), opt("أكثر من 150,000$", "Over $150,000"), opt("أفضّل مناقشتها", "I’d rather discuss it")];
+    const PLANS = [opt("نعم، أوتوكاد", "Yes, AutoCAD"), opt("نعم، PDF أو صور", "Yes, PDF or photos"), opt("لا يوجد", "None")];
 
     const STEPS = [
-      { title: "عرّفنا بك", intro: "نستخدم هذه البيانات فقط للتواصل معك بخصوص مشروعك.", html: () => `
-        <div class="field"><label for="b-name">الاسم الثلاثي</label><input id="b-name" name="name" autocomplete="name" placeholder="مثال: محمد أحمد علي…"><p class="err" hidden></p></div>
+      { title: T("عرّفنا بك", "Tell us about you"), intro: T("نستخدم هذه البيانات فقط للتواصل معك بخصوص مشروعك.", "We only use these details to contact you about your project."), html: () => `
+        <div class="field"><label for="b-name">${T("الاسم الثلاثي", "Full name (first, middle, last)")}</label><input id="b-name" name="name" autocomplete="name" placeholder="${T("مثال: محمد أحمد علي…", "e.g. Mohammad Ahmad Ali…")}"><p class="err" hidden></p></div>
         <div class="row2">
-          <div class="field"><label for="b-wa">رقم واتساب مع المقدمة</label><input id="b-wa" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="+970 59…"><p class="err" hidden></p></div>
-          <div class="field"><label for="b-email">البريد الإلكتروني <span class="opt">(اختياري)</span></label><input id="b-email" name="email" type="email" autocomplete="email" spellcheck="false" dir="ltr" placeholder="name@example.com"><p class="err" hidden></p></div>
+          <div class="field"><label for="b-wa">${T("رقم واتساب مع المقدمة", "WhatsApp number with country code")}</label><input id="b-wa" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="+970 59…"><p class="err" hidden></p></div>
+          <div class="field"><label for="b-email">${T("البريد الإلكتروني", "Email")} ${OPTIONAL}</label><input id="b-email" name="email" type="email" autocomplete="email" spellcheck="false" dir="ltr" placeholder="name@example.com"><p class="err" hidden></p></div>
         </div>`,
         validate: (f) => ({ name: validators.name(f.name.value), whatsapp: validators.whatsapp(f.whatsapp.value), email: validators.email(f.email.value, false) }) },
 
-      { title: "ماذا تريد أن نصمّم؟", intro: "اختر نطاق العمل والخدمة الأقرب لما تحتاجه.", html: () => `
-        <fieldset data-for="scope"><legend>نطاق التصميم (يمكنك اختيار أكثر من واحد)</legend>${pills("scope", B.scopes, "checkbox")}<p class="err" hidden></p></fieldset>
-        <fieldset data-for="service"><legend>الخدمة المطلوبة</legend><div class="opt-cards">${B.services.map(([v, t, d]) =>
-          `<label class="opt-card"><input type="radio" name="service" value="${v}"><strong>${t}</strong><small>${d}</small></label>`).join("")}</div><p class="err" hidden></p></fieldset>`,
-        validate: (f) => ({ scope: $$("input[name=scope]:checked", f).length ? "" : "اختر نطاقًا واحدًا على الأقل.", service: f.service.value ? "" : "اختر الخدمة المطلوبة." }) },
+      { title: T("ماذا تريد أن نصمّم؟", "What should we design?"), intro: T("اختر نطاق العمل والخدمة الأقرب لما تحتاجه.", "Pick the scope and the service closest to what you need."), html: () => `
+        <fieldset data-for="scope"><legend>${T("نطاق التصميم (يمكنك اختيار أكثر من واحد)", "Design scope (you can pick more than one)")}</legend>${pills("scope", B.scopes.map(([v, a, e]) => [v, T(a, e)]), "checkbox")}<p class="err" hidden></p></fieldset>
+        <fieldset data-for="service"><legend>${T("الخدمة المطلوبة", "Service")}</legend><div class="opt-cards">${B.services.map(([v, t, d, te, de]) =>
+          `<label class="opt-card"><input type="radio" name="service" value="${v}"><strong>${T(t, te)}</strong><small>${T(d, de)}</small></label>`).join("")}</div><p class="err" hidden></p></fieldset>`,
+        validate: (f) => ({ scope: $$("input[name=scope]:checked", f).length ? "" : T("اختر نطاقًا واحدًا على الأقل.", "Pick at least one scope."), service: f.service.value ? "" : T("اختر الخدمة المطلوبة.", "Pick a service.") }) },
 
-      { title: "حدّثنا عن المساحة", intro: "كلما كانت المعلومات أدق، كان عرضنا وتصوّرنا أقرب لمشروعك.", html: () => `
-        <fieldset data-for="spaceType"><legend>نوع المساحة</legend>${pills("spaceType", B.spaceTypes.map(([a]) => a))}<p class="err" hidden></p></fieldset>
-        <fieldset data-for="rooms"><legend>الفراغات المطلوب تصميمها</legend>${pills("rooms", B.rooms.map(([a]) => a), "checkbox")}<p class="err" hidden></p></fieldset>
+      { title: T("حدّثنا عن المساحة", "Tell us about the space"), intro: T("كلما كانت المعلومات أدق، كان عرضنا وتصوّرنا أقرب لمشروعك.", "The more precise the details, the closer our proposal and concepts will be to your project."), html: () => `
+        <fieldset data-for="spaceType"><legend>${T("نوع المساحة", "Type of space")}</legend>${pills("spaceType", B.spaceTypes.map(([a, , e]) => [a, T(a, e)]))}<p class="err" hidden></p></fieldset>
+        <fieldset data-for="rooms"><legend>${T("الفراغات المطلوب تصميمها", "Spaces to design")}</legend>${pills("rooms", B.rooms.map(([a, , e]) => [a, T(a, e)]), "checkbox")}<p class="err" hidden></p></fieldset>
         <div class="row3">
-          <div class="field"><label for="b-area">المساحة التقريبية (م²)</label><input id="b-area" name="area" type="number" inputmode="numeric" min="5" max="20000" placeholder="مثال: 220"><p class="err" hidden></p></div>
-          <div class="field"><label for="b-floors">عدد الطوابق</label><select id="b-floors" name="floors"><option value="">اختر…</option><option>طابق واحد</option><option>طابقان</option><option>ثلاثة طوابق</option><option>أربعة طوابق أو أكثر</option><option>جزء من طابق (شقة أو محل)</option></select><p class="err" hidden></p></div>
-          <div class="field"><label for="b-basement">قبو أو روف</label><select id="b-basement" name="extraLevels"><option value="">لا يوجد</option><option>قبو</option><option>روف</option><option>قبو وروف</option></select></div>
+          <div class="field"><label for="b-area">${T("المساحة التقريبية (م²)", "Approximate area (m²)")}</label><input id="b-area" name="area" type="number" inputmode="numeric" min="5" max="20000" placeholder="${T("مثال: 220", "e.g. 220")}"><p class="err" hidden></p></div>
+          <div class="field"><label for="b-floors">${T("عدد الطوابق", "Number of floors")}</label><select id="b-floors" name="floors">${CHOOSE}${options(FLOORS)}</select><p class="err" hidden></p></div>
+          <div class="field"><label for="b-basement">${T("قبو أو روف", "Basement or roof")}</label><select id="b-basement" name="extraLevels"><option value="">${T("لا يوجد", "None")}</option>${options(EXTRA)}</select></div>
         </div>
-        <fieldset data-for="garden"><legend>هل توجد حديقة أو ساحة خارجية؟</legend>${pills("garden", ["نعم، حديقة", "ساحة أو تراس فقط", "لا يوجد"])}<p class="err" hidden></p></fieldset>
-        <fieldset data-for="neighbors"><legend>هل يوجد جيران ملاصقون للمبنى؟</legend>${pills("neighbors", ["لا، المبنى مستقل", "من جهة واحدة", "من جهتين", "من ثلاث جهات", "داخل عمارة"])}<p class="err" hidden></p></fieldset>
-        <fieldset><legend>الواجهة الرئيسية تطل على <span class="opt">(اختياري)</span></legend>${pills("facing", ["الشمال", "الجنوب", "الشرق", "الغرب", "لا أعرف"])}</fieldset>
-        <div class="field"><label for="b-occ">من سيستخدم المكان؟ <span class="opt">(اختياري)</span></label><input id="b-occ" name="occupants" placeholder="مثال: عائلة من 5 أفراد، طفلان صغيران…"></div>`,
+        <fieldset data-for="garden"><legend>${T("هل توجد حديقة أو ساحة خارجية؟", "Is there a garden or outdoor area?")}</legend>${pills("garden", GARDEN)}<p class="err" hidden></p></fieldset>
+        <fieldset data-for="neighbors"><legend>${T("هل يوجد جيران ملاصقون للمبنى؟", "Are there buildings attached to yours?")}</legend>${pills("neighbors", NEIGH)}<p class="err" hidden></p></fieldset>
+        <fieldset><legend>${T("الواجهة الرئيسية تطل على", "The main facade faces")} ${OPTIONAL}</legend>${pills("facing", FACING)}</fieldset>
+        <div class="field"><label for="b-occ">${T("من سيستخدم المكان؟", "Who will use the space?")} ${OPTIONAL}</label><input id="b-occ" name="occupants" placeholder="${T("مثال: عائلة من 5 أفراد، طفلان صغيران…", "e.g. a family of 5 with two young children…")}"></div>`,
         validate: (f) => ({
-          spaceType: f.spaceType.value ? "" : "اختر نوع المساحة.",
-          rooms: $$("input[name=rooms]:checked", f).length ? "" : "اختر فراغًا واحدًا على الأقل.",
-          area: +f.area.value >= 5 ? "" : "اكتب المساحة بالأمتار المربعة، مثال: 220.",
-          floors: f.floors.value ? "" : "اختر عدد الطوابق.",
-          garden: f.garden.value ? "" : "اختر إجابة.",
-          neighbors: f.neighbors.value ? "" : "اختر إجابة."
+          spaceType: f.spaceType.value ? "" : T("اختر نوع المساحة.", "Pick the type of space."),
+          rooms: $$("input[name=rooms]:checked", f).length ? "" : T("اختر فراغًا واحدًا على الأقل.", "Pick at least one space."),
+          area: +f.area.value >= 5 ? "" : T("اكتب المساحة بالأمتار المربعة، مثال: 220.", "Enter the area in square metres, e.g. 220."),
+          floors: f.floors.value ? "" : T("اختر عدد الطوابق.", "Pick the number of floors."),
+          garden: f.garden.value ? "" : T("اختر إجابة.", "Pick an answer."),
+          neighbors: f.neighbors.value ? "" : T("اختر إجابة.", "Pick an answer.")
         }) },
 
-      { title: "أين يقع المشروع؟", intro: "الموقع يساعدنا على فهم المناخ والإطلالات واتجاه الشمس.", html: () => `
+      { title: T("أين يقع المشروع؟", "Where is the project?"), intro: T("الموقع يساعدنا على فهم المناخ والإطلالات واتجاه الشمس.", "The location helps us understand the climate, views and sun path."), html: () => `
         <div class="row2">
-          <div class="field"><label for="b-country">الدولة أو المنطقة</label><select id="b-country" name="country"><option value="">اختر…</option>${B.countries.map((c) => `<option>${c}</option>`).join("")}</select><p class="err" hidden></p></div>
-          <div class="field"><label for="b-city">المدينة أو البلدة</label><input id="b-city" name="city" autocomplete="address-level2" placeholder="مثال: طولكرم…"><p class="err" hidden></p></div>
+          <div class="field"><label for="b-country">${T("الدولة أو المنطقة", "Country or region")}</label><select id="b-country" name="country">${CHOOSE}${options(B.countries.map(([a, e]) => [a, T(a, e)]))}</select><p class="err" hidden></p></div>
+          <div class="field"><label for="b-city">${T("المدينة أو البلدة", "City or town")}</label><input id="b-city" name="city" autocomplete="address-level2" placeholder="${T("مثال: طولكرم…", "e.g. Tulkarm…")}"><p class="err" hidden></p></div>
         </div>
-        <div class="field"><label for="b-addr">الحي والعنوان بالتفصيل</label><input id="b-addr" name="address" autocomplete="street-address" placeholder="مثال: ضاحية ذنابة، قرب مسجد…"><p class="err" hidden></p></div>
-        <div class="field"><label for="b-map">رابط الموقع على خرائط Google <span class="opt">(اختياري)</span></label><input id="b-map" name="mapLink" type="url" inputmode="url" dir="ltr" spellcheck="false" placeholder="https://maps.app.goo.gl/…"></div>
-        <fieldset><legend>طبيعة الموقع <span class="opt">(اختياري)</span></legend>${pills("siteNature", ["داخل المدينة", "ضاحية هادئة", "قرية أو ريف", "إطلالة جبلية", "قريب من البحر"], "checkbox")}</fieldset>`,
-        validate: (f) => ({ country: f.country.value ? "" : "اختر الدولة أو المنطقة.", city: validators.required(f.city.value), address: validators.required(f.address.value) }) },
+        <div class="field"><label for="b-addr">${T("الحي والعنوان بالتفصيل", "Neighbourhood and full address")}</label><input id="b-addr" name="address" autocomplete="street-address" placeholder="${T("مثال: ضاحية ذنابة، قرب مسجد…", "e.g. Thinnaba suburb, near the mosque…")}"><p class="err" hidden></p></div>
+        <div class="field"><label for="b-map">${T("رابط الموقع على خرائط Google", "Google Maps link")} ${OPTIONAL}</label><input id="b-map" name="mapLink" type="url" inputmode="url" dir="ltr" spellcheck="false" placeholder="https://maps.app.goo.gl/…"></div>
+        <fieldset><legend>${T("طبيعة الموقع", "Setting")} ${OPTIONAL}</legend>${pills("siteNature", NATURE, "checkbox")}</fieldset>`,
+        validate: (f) => ({ country: f.country.value ? "" : T("اختر الدولة أو المنطقة.", "Pick the country or region."), city: validators.required(f.city.value), address: validators.required(f.address.value) }) },
 
-      { title: "أين وصل المشروع؟", intro: "مرحلة التشطيب تحدد ما يمكن تعديله وكيف نخطط لك.", html: () => `
-        <fieldset data-for="stage"><legend>المرحلة الحالية</legend>${pills("stage", B.stages)}<p class="err" hidden></p></fieldset>
-        <fieldset data-for="timeline"><legend>متى تريد البدء؟</legend>${pills("timeline", ["فورًا", "خلال شهر", "خلال 1–3 أشهر", "بعد 3 أشهر", "ما زلت أستكشف"])}<p class="err" hidden></p></fieldset>
-        <fieldset><legend>الميزانية التقريبية للتنفيذ <span class="opt">(اختياري)</span></legend>${pills("budget", ["أقل من 10,000$", "10,000–30,000$", "30,000–70,000$", "70,000–150,000$", "أكثر من 150,000$", "أفضّل مناقشتها"])}</fieldset>
-        <fieldset><legend>هل لديك مخططات للمبنى؟ <span class="opt">(اختياري)</span></legend>${pills("plans", ["نعم، أوتوكاد", "نعم، PDF أو صور", "لا يوجد"])}</fieldset>`,
-        validate: (f) => ({ stage: f.stage.value ? "" : "اختر مرحلة المشروع.", timeline: f.timeline.value ? "" : "اختر موعد البدء." }) },
+      { title: T("أين وصل المشروع؟", "What stage is the project at?"), intro: T("مرحلة التشطيب تحدد ما يمكن تعديله وكيف نخطط لك.", "The finishing stage decides what can still change and how we plan for you."), html: () => `
+        <fieldset data-for="stage"><legend>${T("المرحلة الحالية", "Current stage")}</legend>${pills("stage", B.stages.map(([a, e]) => [a, T(a, e)]))}<p class="err" hidden></p></fieldset>
+        <fieldset data-for="timeline"><legend>${T("متى تريد البدء؟", "When do you want to start?")}</legend>${pills("timeline", TIMELINE)}<p class="err" hidden></p></fieldset>
+        <fieldset><legend>${T("الميزانية التقريبية للتنفيذ", "Approximate construction budget")} ${OPTIONAL}</legend>${pills("budget", BUDGET)}</fieldset>
+        <fieldset><legend>${T("هل لديك مخططات للمبنى؟", "Do you have drawings of the building?")} ${OPTIONAL}</legend>${pills("plans", PLANS)}</fieldset>`,
+        validate: (f) => ({ stage: f.stage.value ? "" : T("اختر مرحلة المشروع.", "Pick the project stage."), timeline: f.timeline.value ? "" : T("اختر موعد البدء.", "Pick when you want to start.") }) },
 
-      { title: "ما الذي يشبه ذوقك؟", intro: "اختر ستايلًا أو اثنين، ثم لوحة الألوان الأقرب لك. الصور من مشاريع صمّمناها.", html: () => `
-        <fieldset data-for="styles"><legend>الستايل (حتى اختيارين)</legend><div class="styles">${B.styles.map((s) => `
-          <label class="style-card"><input type="checkbox" name="styles" value="${s.id}" aria-label="${s.ar}"><img src="${s.img}" alt="" width="700" height="875" loading="lazy"><span class="tick" aria-hidden="true">✓</span><span class="lbl"><strong>${s.ar}</strong><small>${s.note}</small></span></label>`).join("")}</div><p class="err" hidden></p></fieldset>
-        <fieldset data-for="palette"><legend>لوحة الألوان</legend><div class="palettes">${B.palettes.map((p) => `
-          <label class="palette"><input type="radio" name="palette" value="${p.id}"><span class="sw" aria-hidden="true">${p.sw.map((c) => `<i style="background:${c}"></i>`).join("")}</span><strong>${p.ar}</strong></label>`).join("")}</div><p class="err" hidden></p></fieldset>`,
+      { title: T("ما الذي يشبه ذوقك؟", "What matches your taste?"), intro: T("اختر ستايلًا أو اثنين، ثم لوحة الألوان الأقرب لك. الصور من مشاريع صمّمناها.", "Pick one or two styles, then the colour palette closest to you. The photos are from projects we designed."), html: () => `
+        <fieldset data-for="styles"><legend>${T("الستايل (حتى اختيارين)", "Style (up to two)")}</legend><div class="styles">${B.styles.map((s) => `
+          <label class="style-card"><input type="checkbox" name="styles" value="${s.id}" aria-label="${T(s.ar, s.en)}"><img src="${s.img}" alt="" width="700" height="875" loading="lazy"><span class="tick" aria-hidden="true">✓</span><span class="lbl"><strong>${T(s.ar, s.en)}</strong><small>${T(s.note, s.noteEn)}</small></span></label>`).join("")}</div><p class="err" hidden></p></fieldset>
+        <fieldset data-for="palette"><legend>${T("لوحة الألوان", "Colour palette")}</legend><div class="palettes">${B.palettes.map((p) => `
+          <label class="palette"><input type="radio" name="palette" value="${p.id}"><span class="sw" aria-hidden="true">${p.sw.map((c) => `<i style="background:${c}"></i>`).join("")}</span><strong>${T(p.ar, p.en)}</strong></label>`).join("")}</div><p class="err" hidden></p></fieldset>`,
         after: (f) => $$("input[name=styles]", f).forEach((i) => i.addEventListener("change", () => {
           const on = $$("input[name=styles]:checked", f);
-          if (on.length > 2) { i.checked = false; setErr(i, "يمكنك اختيار ستايلين كحد أقصى."); } else setErr(i, "");
+          if (on.length > 2) { i.checked = false; setErr(i, T("يمكنك اختيار ستايلين كحد أقصى.", "You can pick two styles at most.")); } else setErr(i, "");
         })),
-        validate: (f) => ({ styles: $$("input[name=styles]:checked", f).length ? "" : "اختر ستايلًا واحدًا على الأقل.", palette: f.palette.value ? "" : "اختر لوحة ألوان." }) },
+        validate: (f) => ({ styles: $$("input[name=styles]:checked", f).length ? "" : T("اختر ستايلًا واحدًا على الأقل.", "Pick at least one style."), palette: f.palette.value ? "" : T("اختر لوحة ألوان.", "Pick a colour palette.") }) },
 
-      { title: "نماذج أولية بالذكاء الاصطناعي", intro: "نولّد لك 4 تصورات أولية من اختياراتك، واحدًا تلو الآخر. اختر الأقرب لذوقك بمجرد ظهوره. هذه تصورات إلهام سريعة، والتصميم النهائي يعدّه فريقنا.", html: () => `
+      { title: T("نماذج أولية بالذكاء الاصطناعي", "AI concept previews"), intro: T("نولّد لك 4 تصورات أولية من اختياراتك، واحدًا تلو الآخر. اختر الأقرب لذوقك بمجرد ظهوره. هذه تصورات إلهام سريعة، والتصميم النهائي يعدّه فريقنا.", "We generate 4 quick concepts from your choices, one after another. Pick the one closest to your taste as soon as it appears. These are fast inspiration previews; our team prepares the final design."), html: () => `
         <div class="concepts" id="concepts"></div>
         <p class="err" id="concept-err" hidden></p>
-        <button type="button" class="btn btn-line" id="regen">ولّد تصورات أخرى</button>
-        <p class="ai-note">تُولَّد الصور بخدمة ذكاء اصطناعي مجانية تسمح بصورة كل 45 ثانية تقريبًا، فقد تستغرق التصورات الأربعة حتى 3 دقائق.</p>`,
+        <button type="button" class="btn btn-line" id="regen">${T("ولّد تصورات أخرى", "Generate new concepts")}</button>
+        <p class="ai-note">${T("تُولَّد الصور بخدمة ذكاء اصطناعي مجانية تسمح بصورة كل 45 ثانية تقريبًا، فقد تستغرق التصورات الأربعة حتى 3 دقائق.", "Images come from a free AI service that allows about one image every 45 seconds, so all four can take up to 3 minutes.")}</p>`,
         after: () => { renderConcepts(false); $("#regen").addEventListener("click", () => renderConcepts(true)); },
-        validate: () => ({ concept: state.concept ? "" : "اختر التصور الأقرب لك، أو انتظر حتى يكتمل التحميل." }) },
+        validate: () => ({ concept: state.concept ? "" : T("اختر التصور الأقرب لك، أو انتظر حتى يكتمل التحميل.", "Pick the concept closest to you, or wait for it to finish loading.") }) },
 
-      { title: "ملاحظات أخيرة", intro: "راجع ملخص طلبك، وأضف أي تفصيل يهمك.", html: () => `
-        <div class="field"><label for="b-notes">ملاحظات إضافية <span class="opt">(اختياري)</span></label><textarea id="b-notes" name="notes" rows="5" placeholder="مثال: نحب الإضاءة الدافئة، ونحتاج مساحة تخزين كبيرة في المطبخ…"></textarea></div>
+      { title: T("ملاحظات أخيرة", "Final notes"), intro: T("راجع ملخص طلبك، وأضف أي تفصيل يهمك.", "Review your summary and add anything that matters to you."), html: () => `
+        <div class="field"><label for="b-notes">${T("ملاحظات إضافية", "Additional notes")} ${OPTIONAL}</label><textarea id="b-notes" name="notes" rows="5" placeholder="${T("مثال: نحب الإضاءة الدافئة، ونحتاج مساحة تخزين كبيرة في المطبخ…", "e.g. We love warm lighting and need lots of kitchen storage…")}"></textarea></div>
         <div class="summary" id="summary"></div>
-        <p style="margin-top:20px"><label class="check"><input type="checkbox" name="consent" value="yes"><span>أوافق على أن يتواصل معي فريق O.G Design على واتساب بخصوص طلبي.</span></label></p>
+        <p style="margin-top:20px"><label class="check"><input type="checkbox" name="consent" value="yes"><span>${T("أوافق على أن يتواصل معي فريق O.G Design على واتساب بخصوص طلبي.", "I agree that the O.G Design team may contact me on WhatsApp about my request.")}</span></label></p>
         <p class="err" id="consent-err" hidden></p>`,
         after: () => renderSummary(),
-        validate: (f) => ({ consent: f.consent.checked ? "" : "وافق على التواصل لنتمكن من الرد عليك." }) }
+        validate: (f) => ({ consent: f.consent.checked ? "" : T("وافق على التواصل لنتمكن من الرد عليك.", "Please agree to be contacted so we can reply.") }) }
     ];
 
     const fill = () => {
@@ -374,20 +433,21 @@
       });
       save();
     };
+    const SUBMIT = T("أرسل الطلب", "Send request");
     const render = (dir = 0) => {
       const s = STEPS[step];
       form.innerHTML = `<div class="step"><h2 tabindex="-1">${s.title}</h2><p class="step-intro">${s.intro}</p>${s.html()}
         <div class="step-actions">
-          ${step ? '<button type="button" class="btn btn-line" data-back>السابق</button>' : "<span></span>"}
-          <button type="submit" class="btn btn-solid">${step === STEPS.length - 1 ? "أرسل الطلب" : "التالي"}</button>
+          ${step ? `<button type="button" class="btn btn-line" data-back>${T("السابق", "Back")}</button>` : "<span></span>"}
+          <button type="submit" class="btn btn-solid">${step === STEPS.length - 1 ? SUBMIT : T("التالي", "Next")}</button>
         </div><p class="form-status" role="status" aria-live="polite"></p></div>`;
       fill();
       s.after?.(form);
       $("#progress-bar").style.width = `${((step + 1) / STEPS.length) * 100}%`;
-      $("#step-count").textContent = `الخطوة ${step + 1} من ${STEPS.length}`;
+      $("#step-count").textContent = T(`الخطوة ${step + 1} من ${STEPS.length}`, `Step ${step + 1} of ${STEPS.length}`);
       $("[data-back]", form)?.addEventListener("click", () => { collect(); step--; render(-1); });
       if (dir) { $(".step h2", form).focus({ preventScroll: true }); $("#wizard").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); }
-      if (dir && hasGsap()) gsap.from(".step", { x: dir * -40, opacity: 0, duration: .45, ease: "power3.out" });
+      if (dir && hasGsap()) gsap.from(".step", { x: dir * (RTL ? -40 : 40), opacity: 0, duration: .45, ease: "power3.out" });
     };
     const showErrors = (errs) => {
       let firstBad = null;
@@ -414,7 +474,7 @@
       const views = [];
       const scope = state.scope || [];
       if (scope.includes("interior") || !scope.length) (rooms.length ? rooms : ["main space"]).forEach((r) => views.push(`${space} ${r} interior`));
-      if (scope.includes("exterior")) views.push(`${space} exterior facade, ${state.floors || ""} building, Mediterranean light`);
+      if (scope.includes("exterior")) views.push(`${space} exterior facade, ${DICT[state.floors] || ""} building, Mediterranean light`);
       if (scope.includes("landscape")) views.push(`${space} landscaped garden, outdoor seating, pergola`);
       const out = [];
       for (let i = 0; i < 4; i++) {
@@ -433,8 +493,8 @@
         save();
       }
       box.innerHTML = state.conceptSet.map((url, i) => `
-        <button type="button" class="concept" aria-pressed="${state.concept === url}" aria-label="التصور ${i + 1}" data-url="${esc(url)}">
-          <span class="loading">في الدور…</span><img alt="تصور أولي ${i + 1} مولّد بالذكاء الاصطناعي" width="1024" height="768"><span class="pick">اخترته</span>
+        <button type="button" class="concept" aria-pressed="${state.concept === url}" aria-label="${T("التصور", "Concept")} ${i + 1}" data-url="${esc(url)}">
+          <span class="loading">${T("في الدور…", "In the queue…")}</span><img alt="${T(`تصور أولي ${i + 1} مولّد بالذكاء الاصطناعي`, `AI-generated concept ${i + 1}`)}" width="1024" height="768"><span class="pick">${T("اخترته", "Selected")}</span>
         </button>`).join("");
       const run = ++genRun; // cancels an older queue when the client regenerates
       const btns = $$(".concept", box);
@@ -443,7 +503,7 @@
           const img = $("img", b), msg = $(".loading", b);
           for (let tries = 0; tries < 6 && run === genRun; tries++) {
             try {
-              msg.textContent = "جارٍ التوليد…";
+              msg.textContent = T("جارٍ التوليد…", "Generating…");
               const r = await fetch(b.dataset.url);
               if (r.ok && /^image\//.test(r.headers.get("content-type") || "")) {
                 img.src = URL.createObjectURL(await r.blob());
@@ -453,10 +513,10 @@
               }
             } catch (_) { /* network hiccup: wait and retry */ }
             // free engine allows about one image every 45 s per visitor
-            for (let s = 46; s > 0 && run === genRun; s--) { msg.textContent = `في الانتظار… التصور التالي خلال ${s} ث`; await new Promise((ok) => setTimeout(ok, 1000)); }
+            for (let s = 46; s > 0 && run === genRun; s--) { msg.textContent = T(`في الانتظار… التصور التالي خلال ${s} ث`, `Waiting… next concept in ${s}s`); await new Promise((ok) => setTimeout(ok, 1000)); }
           }
           if (run !== genRun) return;
-          if (!img.classList.contains("loaded")) msg.textContent = "تعذّر التوليد الآن. اضغط «ولّد تصورات أخرى» بعد قليل.";
+          if (!img.classList.contains("loaded")) msg.textContent = T("تعذّر التوليد الآن. اضغط «ولّد تصورات أخرى» بعد قليل.", "Couldn’t generate right now. Press “Generate new concepts” in a moment.");
         }
       })();
       btns.forEach((b) => {
@@ -472,7 +532,7 @@
 
     /* --- summary + submit --- */
     const svc = () => (B.services.find(([v]) => v === state.service) || [, ""])[1];
-    const list = (a) => (Array.isArray(a) ? a.join("، ") : a) || "—";
+    const list = (a, sep = "، ") => (Array.isArray(a) ? a.join(sep) : a) || "—";
     function payload() {
       const styles = B.styles.filter((s) => (state.styles || []).includes(s.id)).map((s) => s.ar);
       const pal = B.palettes.find((p) => p.id === state.palette);
@@ -486,13 +546,27 @@
         styles: list(styles), palette: pal ? pal.ar : "", concept: state.concept || "", notes: state.notes || ""
       };
     }
+    // what the visitor sees, in their language
+    function view() {
+      const sep = T("، ", ", ");
+      const L = (a) => (Array.isArray(a) ? a.map(lab).join(sep) : lab(a || "")) || "—";
+      const styles = B.styles.filter((s) => (state.styles || []).includes(s.id)).map((s) => T(s.ar, s.en));
+      const pal = B.palettes.find((p) => p.id === state.palette);
+      const sc = (state.scope || []).map((s) => { const r = B.scopes.find(([v]) => v === s); return r ? T(r[1], r[2]) : s; });
+      const sv = B.services.find(([v]) => v === state.service);
+      return {
+        service: sv ? T(sv[1], sv[3]) : "", scope: sc.join(sep), spaceType: L(state.spaceType), rooms: L(state.rooms), floors: L(state.floors),
+        garden: L(state.garden), neighbors: L(state.neighbors), country: L(state.country), stage: L(state.stage), timeline: L(state.timeline),
+        styles: styles.join(sep), palette: pal ? T(pal.ar, pal.en) : ""
+      };
+    }
     function renderSummary() {
-      const d = payload();
-      const rows = [["الاسم", d.name], ["واتساب", d.whatsapp], ["البريد", d.email || "—"], ["الخدمة", d.service], ["النطاق", d.scope],
-        ["المساحة", `${d.spaceType}، ${d.area} م²، ${d.floors}`], ["الفراغات", d.rooms], ["الحديقة", d.garden], ["الجيران", d.neighbors],
-        ["الموقع", `${d.city}، ${d.country} — ${d.address}`], ["المرحلة", d.stage], ["البدء", d.timeline], ["الستايل", d.styles], ["الألوان", d.palette]];
-      $("#summary").innerHTML = `<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd dir="auto">${esc(v || "—")}</dd>`).join("")}</dl>` +
-        (d.concept ? `<img src="${esc(d.concept)}" alt="التصور الذي اخترته" width="1024" height="768" style="margin-top:16px;border-radius:10px">` : "");
+      const v = view(), m2 = T("م²", "m²"), sep = T("، ", ", ");
+      const rows = [[T("الاسم", "Name"), state.name], [T("واتساب", "WhatsApp"), state.whatsapp], [T("البريد", "Email"), state.email || "—"], [T("الخدمة", "Service"), v.service], [T("النطاق", "Scope"), v.scope],
+        [T("المساحة", "Space"), `${v.spaceType}${sep}${state.area} ${m2}${sep}${v.floors}`], [T("الفراغات", "Spaces"), v.rooms], [T("الحديقة", "Garden"), v.garden], [T("الجيران", "Neighbours"), v.neighbors],
+        [T("الموقع", "Location"), `${state.city}${sep}${v.country} — ${state.address}`], [T("المرحلة", "Stage"), v.stage], [T("البدء", "Start"), v.timeline], [T("الستايل", "Style"), v.styles], [T("الألوان", "Palette"), v.palette]];
+      $("#summary").innerHTML = `<dl>${rows.map(([k, val]) => `<dt>${k}</dt><dd dir="auto">${esc(val || "—")}</dd>`).join("")}</dl>` +
+        (state.concept ? `<img src="${esc(state.concept)}" alt="${T("التصور الذي اخترته", "The concept you picked")}" width="1024" height="768" style="margin-top:16px;border-radius:10px">` : "");
     }
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -501,17 +575,18 @@
       if (!ok) return;
       if (step < STEPS.length - 1) { step++; save(); render(1); return; }
       const btn = $("button[type=submit]", form), status = $(".form-status", form);
-      btn.disabled = true; btn.textContent = "جارٍ الإرسال…";
-      const d = payload();
-      const wa = `مرحبًا O.G Design، أرسلت طلب تصميم من الموقع.\nالاسم: ${d.name}\nالخدمة: ${d.service}\nالمساحة: ${d.spaceType}، ${d.area} م²\nالموقع: ${d.city}، ${d.country}\nالمرحلة: ${d.stage}\nالستايل: ${d.styles} — ${d.palette}`;
+      btn.disabled = true; btn.textContent = T("جارٍ الإرسال…", "Sending…");
+      const d = payload(), v = view();
+      const wa = T(
+        `مرحبًا O.G Design، أرسلت طلب تصميم من الموقع.\nالاسم: ${d.name}\nالخدمة: ${d.service}\nالمساحة: ${d.spaceType}، ${d.area} م²\nالموقع: ${d.city}، ${d.country}\nالمرحلة: ${d.stage}\nالستايل: ${d.styles} — ${d.palette}`,
+        `Hello O.G Design, I sent a design request from the website.\nName: ${d.name}\nService: ${v.service}\nSpace: ${v.spaceType}, ${d.area} m²\nLocation: ${d.city}, ${v.country}\nStage: ${v.stage}\nStyle: ${v.styles} — ${v.palette}`);
       try {
         await send(d);
         localStorage.removeItem(KEY); state = {}; step = 0; mounted = false;
-        goThanks("وصلنا طلبك.", "سنراجع تفاصيل مشروعك ونتواصل معك على واتساب خلال يوم عمل لنحدد الخطوة التالية.", wa);
+        goThanks(T("وصلنا طلبك.", "We’ve received your request."), T("سنراجع تفاصيل مشروعك ونتواصل معك على واتساب خلال يوم عمل لنحدد الخطوة التالية.", "We’ll review your project details and contact you on WhatsApp within one working day to plan the next step."), wa);
       } catch (err) {
-        status.innerHTML = (err.message === "no-endpoint" ? "الإرسال عبر الموقع غير مفعّل بعد. أرسل طلبك على واتساب." : "لم يصل الطلب بسبب مشكلة في الاتصال. حاول مرة أخرى أو أرسله على واتساب.") +
-          ` <a class="link" href="${waLink(wa)}" target="_blank" rel="noopener">أرسل على واتساب</a>`;
-      } finally { btn.disabled = false; btn.textContent = "أرسل الطلب"; }
+        status.innerHTML = failMsg(err, T("الإرسال", "Sending")) + waBtn(wa);
+      } finally { btn.disabled = false; btn.textContent = SUBMIT; }
     });
     form.addEventListener("input", (e) => { if (e.target.name) setErr(e.target, ""); });
     form.addEventListener("change", () => collect());
