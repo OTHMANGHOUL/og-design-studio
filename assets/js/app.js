@@ -79,6 +79,24 @@
     applyFilter(f);
   }));
 
+  /* ---------------- latest project feature ---------------- */
+  (() => {
+    const p = P.find((x) => x.id === 30), box = $("#latest");
+    if (!p || !box) return;
+    const n = new Intl.NumberFormat(LOCALE).format(p.images.length);
+    $("#latest-count").textContent = n;
+    const thumbs = [4, 11, 13, 23];
+    $("#latest-thumbs").innerHTML = thumbs.map((k) => `<a href="#/work/30" tabindex="-1" aria-hidden="true"><img src="${p.images[k]}" alt="" loading="lazy" decoding="async" width="300" height="400"></a>`).join("");
+    const frames = $$(".latest-media img");
+    let f = 0, timer = null;
+    const tick = () => { frames[f].classList.remove("on"); f = (f + 1) % frames.length; frames[f].classList.add("on"); };
+    const io = new IntersectionObserver(([e]) => {
+      clearInterval(timer);
+      if (e.isIntersecting && !reduce) timer = setInterval(tick, 4200);
+    }, { threshold: .25 });
+    io.observe(box);
+  })();
+
   /* ---------------- project page + lightbox ---------------- */
   let lbList = [], lbIdx = 0, lbReturn = null;
   const renderProject = (id) => {
@@ -143,14 +161,11 @@
 
   /* ---------------- hero slideshow: our strongest designs ---------------- */
   const Hero = (() => {
-    // minimalist concept renders interleaved with the strongest real scenes
-    const concept = (file, ar, en) => ({ src: `assets/hero/${file}.webp`, name: T(`تصوّر مينيماليزم · ${ar}`, `Minimal concept · ${en}`), href: "#/start" });
-    const real = (id, k = 0) => { const p = P.find((x) => x.id === id); return p && { src: p.images[k], name: pname(p), href: `#/work/${p.id}` }; };
-    const items = [
-      concept("01_living", "معيشة", "Living"), real(14), concept("02_kitchen", "مطبخ", "Kitchen"), real(3),
-      concept("03_bedroom", "نوم رئيسية", "Master bedroom"), real(2), concept("04_bath", "حمّام", "Bathroom"), real(9, 1),
-      concept("05_office", "مكتب منزلي", "Home office"), concept("06_entry", "مدخل", "Entrance")
-    ].filter(Boolean);
+    // the latest project (Ali Bani Jaber) alternating with minimalist redesigns of our own spaces
+    const proj = (id) => P.find((x) => x.id === id);
+    const latest = (k, pos = "50% 58%") => { const p = proj(30); return p && { src: p.images[k], name: pname(p), href: "#/work/30", pos }; };
+    const redesign = (id) => { const p = proj(id); return p && { src: `assets/hero/re_${String(id).padStart(2, "0")}.webp`, name: pname(p), href: `#/work/${id}` }; };
+    const items = [latest(0), redesign(14), latest(1, "50% 62%"), redesign(3), latest(6, "50% 66%"), redesign(2), latest(2, "50% 55%")].filter(Boolean);
     const box = $("#hero-slides"), bars = $("#hero-bars");
     if (!box || items.length < 2) return { start() {}, stop() {} };
     const HOLD = 5.5; // seconds per design
@@ -159,8 +174,9 @@
     const slides = [box.firstElementChild];
     items.slice(1).forEach((p) => {
       const d = document.createElement("div"); d.className = "hero-slide";
-      d.innerHTML = `<img alt="" width="1448" height="1086" decoding="async">`;
+      d.innerHTML = `<img alt="" decoding="async">`;
       d.firstChild.dataset.later = p.src;
+      if (p.pos) d.firstChild.style.objectPosition = p.pos;
       box.appendChild(d); slides.push(d);
     });
     bars.innerHTML = items.map((p) => `<button type="button" aria-label="${esc(p.name)}"><b></b></button>`).join("");
