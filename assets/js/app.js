@@ -192,8 +192,32 @@
       $("#hero-name").textContent = p.name;
       $("#hero-proj").href = p.href;
     };
+    // read how bright the image is behind the headline and behind the header, then pick dark or light text
+    const heroEl = box.closest(".hero"), cvs = document.createElement("canvas"), ctx = cvs.getContext("2d", { willReadFrequently: true });
+    const tone = (i) => {
+      const img = $("img", slides[i]);
+      if (!img.complete || !img.naturalWidth) { img.addEventListener("load", () => i === cur && tone(i), { once: true }); return; }
+      const hr = heroEl.getBoundingClientRect(); if (!hr.width) return;
+      const W = 96, k = W / hr.width, H = Math.max(1, Math.round(hr.height * k));
+      cvs.width = W; cvs.height = H;
+      const sc = Math.max(hr.width / img.naturalWidth, hr.height / img.naturalHeight), dw = img.naturalWidth * sc, dh = img.naturalHeight * sc;
+      const [px, py] = (getComputedStyle(img).objectPosition || "50% 50%").split(" ").map((v) => parseFloat(v) / 100);
+      try { ctx.drawImage(img, (hr.width - dw) * (px || .5) * k, (hr.height - dh) * (isNaN(py) ? .5 : py) * k, dw * k, dh * k); } catch { return; }
+      const lum = (r) => {
+        const x = Math.max(0, Math.floor((r.left - hr.left) * k)), y = Math.max(0, Math.floor((r.top - hr.top) * k));
+        const w = Math.max(1, Math.min(W - x, Math.ceil(r.width * k))), h = Math.max(1, Math.min(H - y, Math.ceil(r.height * k)));
+        let d; try { d = ctx.getImageData(x, y, w, h).data; } catch { return 0; }
+        let sum = 0; for (let n = 0; n < d.length; n += 4) sum += (0.2126 * d[n] + 0.7152 * d[n + 1] + 0.0722 * d[n + 2]) / 255;
+        return sum / (d.length / 4);
+      };
+      const title = $(".hero-title", heroEl).getBoundingClientRect();
+      heroEl.classList.toggle("is-light", lum(title) > .5);
+      document.documentElement.classList.toggle("hdr-light", lum({ left: hr.left, top: hr.top, width: hr.width, height: 90 }) > .52);
+    };
+    addEventListener("resize", () => tone(cur));
+
     let cur = 0, timer = null, running = false, busy = false, drift = null, fillTw = null, queued = null;
-    setMeta(0);
+    setMeta(0); tone(0);
 
     const kenBurns = (i) => {
       drift?.kill();
@@ -217,7 +241,7 @@
       const fromRight = (RTL ? fwd : -fwd) > 0;
       const startClip = fromRight ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)";
       to.classList.add("is-on"); to.style.zIndex = 2; from.style.zIndex = 1;
-      setMeta(next);
+      setMeta(next); tone(next);
       gsap.fromTo("#hero-proj", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .7, ease: "power3.out", delay: .5 });
       cur = next;
       kenBurns(next); runFill(next);
@@ -254,7 +278,7 @@
   const Header = (() => {
     const hdr = $(".site-header"), nav = $(".nav"), pill = $(".nav-pill"), prog = $(".hdr-progress");
     // rolling labels (built after i18n has set the text)
-    $$(".nav a:not(.nav-cta)").forEach((a) => {
+    $$(".nav a:not(.nav-cta):not(.dd)").forEach((a) => {
       const t = a.textContent.trim();
       a.innerHTML = `<span class="roll"><span>${esc(t)}</span><span aria-hidden="true">${esc(t)}</span></span>`;
     });
@@ -268,8 +292,8 @@
       pill.style.transform = `translateX(${r.left - nr.left}px)`;
       pill.classList.add("on");
     };
-    const active = () => $('.nav a[aria-current="page"]:not(.nav-cta)');
-    $$(".nav a").forEach((a) => {
+    const active = () => $('.nav a[aria-current="page"]:not(.nav-cta):not(.dd)');
+    $$(".nav a:not(.dd)").forEach((a) => {
       a.addEventListener("mouseenter", () => place(a));
       a.addEventListener("focus", () => place(a));
     });
@@ -351,7 +375,7 @@
               <img src="${s.img}" alt="${esc(T("مثال على ستايل ", "Example of ") + (EN ? s.en : s.ar))}" loading="lazy" decoding="async">
               ${spots.map(spotHtml).join("")}
             </div>
-            <figcaption>${p ? `<a href="#/work/${p.id}">${T("من أعمالنا", "From our work")}: ${esc(pname(p))}</a>` : T("صورة توضيحية مولّدة بالذكاء الاصطناعي", "Illustrative AI-generated image")}${spots.length ? ` · <span class="spot-hint">${T(`${num(spots.length)} عناصر تفاعلية`, `${spots.length} interactive pieces`)}</span>` : ""}</figcaption>
+            <figcaption>${[p ? `<a href="#/work/${p.id}">${T("من أعمالنا", "From our work")}: ${esc(pname(p))}</a>` : "", spots.length ? `<span class="spot-hint">${T(`${num(spots.length)} عناصر تفاعلية`, `${spots.length} interactive pieces`)}</span>` : ""].filter(Boolean).join(" · ")}</figcaption>
           </figure>
           <div class="style-copy">
             <p class="style-no" dir="ltr">${pad(i + 1)} / ${pad(SG.length)}</p>
@@ -402,9 +426,20 @@
       $$(".spot:not([data-b])").forEach((b) => {
         b.dataset.b = 1;
         const place = () => {
-          const pic = b.parentElement.getBoundingClientRect(), r = b.getBoundingClientRect();
-          b.classList.toggle("flip-x", r.left - pic.left > pic.width * .55);
+          const pic = b.parentElement.getBoundingClientRect(), r = b.getBoundingClientRect(), card = b.querySelector(".spot-card");
+          b.classList.remove("flip-x", "stack"); card.style.left = card.style.right = "";
           b.classList.toggle("flip-y", r.top - pic.top > pic.height * .55);
+          // keep the card fully on screen: beside the dot if it fits, else above/below it
+          const pad = 10, gap = 6, w = card.offsetWidth;
+          const minX = Math.max(pad, pic.left - 40), maxX = Math.min(innerWidth - pad, pic.right + 40);
+          const roomR = maxX - r.right - gap, roomL = r.left - gap - minX;
+          const preferLeft = r.left - pic.left > pic.width * .55;
+          if (preferLeft ? w <= roomL : w > roomR && w <= roomL) b.classList.add("flip-x");
+          else if (w > roomR) {
+            b.classList.add("stack");
+            const x = Math.max(minX, Math.min(r.left + r.width / 2 - w / 2, maxX - w));
+            card.style.left = `${Math.round(x - r.left)}px`; card.style.right = "auto";
+          }
         };
         b.addEventListener("mouseenter", place);
         b.addEventListener("focus", place);
@@ -454,7 +489,7 @@
             <img src="${it.img}" alt="${esc(EN ? it.en : it.ar)}" loading="lazy" decoding="async">
             ${spots.map(Guide.spotHtml).join("")}
           </div>
-          <figcaption>${p ? `<a href="#/work/${p.id}">${T("من أعمالنا", "From our work")}: ${esc(pname(p))}</a>` : T("صورة توضيحية مولّدة بالذكاء الاصطناعي", "Illustrative AI-generated image")}${spots.length ? ` · <span class="spot-hint">${T(`${new Intl.NumberFormat(LOCALE).format(spots.length)} عناصر تفاعلية`, `${spots.length} interactive pieces`)}</span>` : ""}</figcaption>
+          <figcaption>${[p ? `<a href="#/work/${p.id}">${T("من أعمالنا", "From our work")}: ${esc(pname(p))}</a>` : "", spots.length ? `<span class="spot-hint">${T(`${new Intl.NumberFormat(LOCALE).format(spots.length)} عناصر تفاعلية`, `${spots.length} interactive pieces`)}</span>` : ""].filter(Boolean).join(" · ")}</figcaption>
         </figure>
         <div class="style-copy">
           <p class="style-no" dir="ltr">${Guide.pad(i + 1)} / ${Guide.pad(list.length)}</p>
@@ -518,7 +553,7 @@
     $$(".view").forEach((v) => (v.hidden = v.dataset.view !== r.view));
     $$(".nav a, .mobile-nav a").forEach((a) => {
       const target = a.getAttribute("href").replace("#/", "") || "home";
-      const on = target === r.view || (r.view === "project" && target === "work") || ((r.view === "tips" || r.view === "spaces") && target === "styles" && !a.closest(".mobile-nav")) || (r.view === "spaces" && target === r.kind);
+      const on = target === r.view || (r.view === "project" && target === "work") || ((r.view === "tips" || r.view === "spaces") && target === "styles" && !a.closest(".mobile-nav") && !a.classList.contains("dd")) || (r.view === "spaces" && target === r.kind);
       on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
     });
     if (r.view !== "project" && r.view !== "spaces") document.title = TITLES[r.view] || TITLES.home;
@@ -617,7 +652,7 @@
   };
   const validators = {
     name: (v) => v.trim().split(/\s+/).length >= 3 ? "" : T("اكتب الاسم الثلاثي، مثال: محمد أحمد علي.", "Write your full name (three parts), e.g. Mohammad Ahmad Ali."),
-    whatsapp: (v) => /^\+?[\d\s-]{9,16}$/.test(v.trim()) ? "" : T("اكتب رقم واتساب صحيح مع مقدمة الدولة، مثال: ‎+970 59 000 0000.", "Enter a valid WhatsApp number with country code, e.g. +970 59 000 0000."),
+    whatsapp: (v) => /^\+?[\d\s-]{9,16}$/.test(v.trim()) ? "" : T("اكتب رقم واتساب صحيح مع مقدمة الدولة، مثال: ⁦+970 59 000 0000⁩.", "Enter a valid WhatsApp number with country code, e.g. +970 59 000 0000."),
     email: (v, req) => !v.trim() ? (req ? T("اكتب بريدك الإلكتروني لنرسل لك رابط Zoom.", "Enter your email so we can send you the Zoom link.") : "") : (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? "" : T("صيغة البريد غير صحيحة، مثال: name@example.com.", "That email doesn’t look right, e.g. name@example.com.")),
     required: (v) => v.trim() ? "" : T("هذا الحقل مطلوب.", "This field is required.")
   };
@@ -719,7 +754,7 @@
       { title: T("أين يقع المشروع؟", "Where is the project?"), intro: T("الموقع يساعدنا على فهم المناخ والإطلالات واتجاه الشمس.", "The location helps us understand the climate, views and sun path."), html: () => `
         <div class="row2">
           <div class="field"><label for="b-country">${T("الدولة أو المنطقة", "Country or region")}</label><select id="b-country" name="country">${CHOOSE}${options(B.countries.map(([a, e]) => [a, T(a, e)]))}</select><p class="err" hidden></p></div>
-          <div class="field"><label for="b-city">${T("المدينة أو البلدة", "City or town")}</label><input id="b-city" name="city" autocomplete="address-level2" placeholder="${T("مثال: طولكرم…", "e.g. Tulkarm…")}"><p class="err" hidden></p></div>
+          <div class="field"><label for="b-city">${T("المدينة أو البلدة", "City or town")}</label><input id="b-city" name="city" autocomplete="address-level2" placeholder="${T("مثال: رام الله…", "e.g. Ramallah…")}"><p class="err" hidden></p></div>
         </div>
         <div class="field"><label for="b-addr">${T("الحي والعنوان بالتفصيل", "Neighbourhood and full address")}</label><input id="b-addr" name="address" autocomplete="street-address" placeholder="${T("مثال: ضاحية ذنابة، قرب مسجد…", "e.g. Thinnaba suburb, near the mosque…")}"><p class="err" hidden></p></div>
         <div class="field"><label for="b-map">${T("رابط الموقع على خرائط Google", "Google Maps link")} ${OPTIONAL}</label><input id="b-map" name="mapLink" type="url" inputmode="url" dir="ltr" spellcheck="false" placeholder="https://maps.app.goo.gl/…"></div>

@@ -3,12 +3,12 @@ window.SPACE_SPOTS = {};
 const SS = (id, list) => (window.SPACE_SPOTS[id] = list);
 
 SS("dental", [
-  { x: 52, y: 62, c: "#c9cbcc", ar: ["كرسي أسنان بألوان هادئة", "كرسي أبيض ورمادي ناعم بدل الألوان الصارخة، شكله الانسيابي يقلل رهبة المريض."], en: ["Calm-coloured dental chair", "White and soft grey instead of loud colours; its flowing shape eases patient anxiety."] },
-  { x: 55, y: 26, c: "#f2f2f0", ar: ["إضاءة العلاج فوق الكرسي", "ضوء قوي ومركّز للطبيب فقط، بينما تبقى إضاءة الغرفة ناعمة ومخفية."], en: ["Treatment light over the chair", "Strong focused light for the dentist only, while room lighting stays soft and hidden."] },
-  { x: 12, y: 65, c: "#f4f3f0", ar: ["خزائن بلا مقابض", "أسطح بيضاء ناعمة بلا فواصل تخفي الأدوات وتسهّل التعقيم."], en: ["Handle-less cabinets", "Smooth seamless white surfaces hide instruments and make disinfection easy."] },
-  { x: 79, y: 72, c: "#c9a27a", ar: ["جدار شرائح خشب فاتح", "لمسة خشب دافئة تكسر برودة العيادة وتجعلها أقرب للبيت."], en: ["Light oak slat wall", "A warm wood touch that breaks the clinical chill and feels more like home."] },
-  { x: 50, y: 30, c: "#dfe9df", ar: ["نافذة كبيرة على الخضرة", "منظر الأشجار والضوء الطبيعي يهدّئ المريض أثناء العلاج."], en: ["Large window to greenery", "A view of trees and daylight calms patients during treatment."] },
-  { x: 84, y: 38, c: "#1d1d1d", ar: ["شاشة للمريض", "يعرض عليها الطبيب صور الأشعة والخطة، أو محتوى يشتت انتباه المريض عن الخوف."], en: ["Patient screen", "Shows X-rays and the treatment plan, or calming content to distract from fear."] }
+  { x: 50, y: 72, c: "#c9cbcc", ar: ["كرسي أسنان بألوان هادئة", "كرسي أبيض ورمادي ناعم بدل الألوان الصارخة، شكله الانسيابي يقلل رهبة المريض."], en: ["Calm-coloured dental chair", "White and soft grey instead of loud colours; its flowing shape eases patient anxiety."] },
+  { x: 50, y: 34, c: "#f2f2f0", ar: ["إضاءة العلاج فوق الكرسي", "ضوء قوي ومركّز للطبيب فقط، بينما تبقى إضاءة الغرفة ناعمة ومخفية."], en: ["Treatment light over the chair", "Strong focused light for the dentist only, while room lighting stays soft and hidden."] },
+  { x: 20, y: 76, c: "#f4f3f0", ar: ["خزائن بلا مقابض", "أسطح بيضاء ناعمة بلا فواصل تخفي الأدوات وتسهّل التعقيم."], en: ["Handle-less cabinets", "Smooth seamless white surfaces hide instruments and make disinfection easy."] },
+  { x: 35, y: 40, c: "#c9a27a", ar: ["جدار شرائح خشب فاتح", "لمسة خشب دافئة تكسر برودة العيادة وتجعلها أقرب للبيت."], en: ["Light oak slat wall", "A warm wood touch that breaks the clinical chill and feels more like home."] },
+  { x: 84, y: 40, c: "#dfe9df", ar: ["نافذة كبيرة على الخضرة", "منظر الأشجار والضوء الطبيعي يهدّئ المريض أثناء العلاج."], en: ["Large window to greenery", "A view of trees and daylight calms patients during treatment."] },
+  { x: 66, y: 40, c: "#1d1d1d", ar: ["شاشة للمريض", "يعرض عليها الطبيب صور الأشعة والخطة، أو محتوى يشتت انتباه المريض عن الخوف."], en: ["Patient screen", "Shows X-rays and the treatment plan, or calming content to distract from fear."] }
 ]);
 
 SS("general", [
