@@ -150,8 +150,8 @@
     const run = () => {
       ticking = false;
       const y = scrollY;
-      const hero = document.querySelector('[data-view="home"]:not([hidden]) .hero-media img');
-      if (hero && y < innerHeight * 1.2) hero.style.transform = `translate3d(0, ${y * 0.25}px, 0) scale(1.08)`;
+      const hero = document.querySelector('[data-view="home"]:not([hidden]) .hero-slides');
+      if (hero && y < innerHeight * 1.2) hero.style.transform = `translate3d(0, ${y * 0.25}px, 0)`;
       $$('.view:not([hidden]) .site-teaser-media video, .view:not([hidden]) .space img').forEach((el) => {
         const r = el.parentElement.getBoundingClientRect();
         if (r.bottom < 0 || r.top > innerHeight) return;

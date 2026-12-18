@@ -141,6 +141,85 @@
   $("#field-grid").innerHTML = FIELD.map((src, k) => `<button type="button" data-k="${k}" aria-label="${T("تكبير صورة الموقع", "Enlarge site photo")} ${k + 1}"><img src="${src}" alt="${T("لقطة من الإشراف الميداني", "Site supervision photo")} ${k + 1}" width="900" height="1600" loading="lazy" decoding="async"></button>`).join("");
   $$("#field-grid button").forEach((b) => b.addEventListener("click", () => { lbList = FIELD; openLb(+b.dataset.k, b); }));
 
+  /* ---------------- hero slideshow: our strongest designs ---------------- */
+  const Hero = (() => {
+    const IDS = [14, 12, 3, 24, 7, 11];
+    const items = IDS.map((id) => P.find((p) => p.id === id)).filter(Boolean);
+    const box = $("#hero-slides"), bars = $("#hero-bars");
+    if (!box || items.length < 2) return { start() {}, stop() {} };
+    const HOLD = 6.5; // seconds per design
+    const nn = (n) => String(n).padStart(2, "0");
+    // the first slide is already in the HTML for a fast first paint; build the rest
+    const slides = [box.firstElementChild];
+    items.slice(1).forEach((p) => {
+      const d = document.createElement("div"); d.className = "hero-slide";
+      d.innerHTML = `<img alt="" width="1448" height="1086" decoding="async">`;
+      d.firstChild.dataset.later = p.images[0];
+      box.appendChild(d); slides.push(d);
+    });
+    bars.innerHTML = items.map((p) => `<button type="button" aria-label="${esc(pname(p))}"><b></b></button>`).join("");
+    const fills = $$("b", bars);
+    const load = (i) => {
+      const img = $("img", slides[i]);
+      if (img.dataset.later) { img.src = img.dataset.later; img.dataset.later = ""; }
+      return img.decode().catch(() => {});
+    };
+    const setMeta = (i) => {
+      const p = items[i];
+      $("#hero-count").textContent = `${nn(i + 1)} / ${nn(items.length)}`;
+      $("#hero-name").textContent = pname(p);
+      $("#hero-proj").href = `#/work/${p.id}`;
+    };
+    let cur = 0, timer = null, running = false, busy = false, drift = null, fillTw = null;
+    setMeta(0);
+
+    const kenBurns = (i) => {
+      drift?.kill();
+      const img = $("img", slides[i]);
+      const dx = (i % 2 ? 1 : -1) * 2.5;
+      drift = gsap.fromTo(img, { scale: 1.16, xPercent: -dx }, { scale: 1.02, xPercent: dx, duration: HOLD + 2, ease: "none" });
+    };
+    const runFill = (i) => {
+      fillTw?.kill();
+      fills.forEach((f, k) => gsap.set(f, { scaleX: k < i ? 1 : 0 }));
+      fillTw = gsap.to(fills[i], { scaleX: 1, duration: HOLD, ease: "none" });
+    };
+    async function go(next) {
+      if (busy || next === cur || !hasGsap()) return;
+      busy = true; clearTimeout(timer);
+      await load(next);
+      const from = slides[cur], to = slides[next];
+      const fwd = (next > cur || (cur === items.length - 1 && next === 0)) ? 1 : -1;
+      // the wipe follows the reading direction
+      const fromRight = (RTL ? fwd : -fwd) > 0;
+      const startClip = fromRight ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)";
+      to.classList.add("is-on"); to.style.zIndex = 2; from.style.zIndex = 1;
+      setMeta(next);
+      gsap.fromTo("#hero-proj", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .7, ease: "power3.out", delay: .5 });
+      cur = next;
+      kenBurns(next); runFill(next);
+      gsap.timeline({ onComplete: () => { from.classList.remove("is-on"); from.style.zIndex = ""; to.style.zIndex = ""; gsap.set(to, { clearProps: "clipPath" }); busy = false; } })
+        .fromTo(to, { clipPath: startClip }, { clipPath: "inset(0 0% 0 0%)", duration: 1.5, ease: "expo.inOut" })
+        .to($("img", from), { xPercent: (fromRight ? -1 : 1) * 8, duration: 1.5, ease: "expo.inOut", overwrite: true }, 0);
+      load((next + 1) % items.length); // warm up the one after
+      if (running) timer = setTimeout(() => go((cur + 1) % items.length), HOLD * 1000);
+    }
+    $$("button", bars).forEach((b, i) => b.addEventListener("click", () => go(i)));
+    if (!hasGsap()) { bars.hidden = true; }
+    return {
+      start() {
+        if (running || !hasGsap()) return;
+        running = true;
+        load((cur + 1) % items.length);
+        kenBurns(cur); runFill(cur);
+        timer = setTimeout(() => go((cur + 1) % items.length), HOLD * 1000);
+      },
+      stop() { running = false; clearTimeout(timer); fillTw?.pause(); drift?.pause(); }
+    };
+  })();
+  // pause while the tab is hidden
+  document.addEventListener("visibilitychange", () => { if (document.hidden) Hero.stop(); else if (current === "home") Hero.start(); });
+
   /* ---------------- mobile menu ---------------- */
   const menuBtn = $(".menu-btn"), mnav = $("#mobile-nav");
   const setMenu = (open) => {
@@ -186,6 +265,7 @@
     if (!first) $("#main").focus({ preventScroll: true });
     revealView(r.view);
     window.Live?.onView(r.view);
+    r.view === "home" ? Hero.start() : Hero.stop();
   };
   const curtain = $(".curtain"), curtainLogo = $(".curtain img");
   const route = () => {
@@ -207,7 +287,7 @@
   function intro() {
     if (!hasGsap() || current !== "home") return;
     gsap.timeline()
-      .from(".hero-media img", { scale: 1.18, duration: 1.8, ease: "expo.out" })
+      .from(".hero-slides", { scale: 1.18, duration: 1.8, ease: "expo.out" })
       .from(".hero-media", { clipPath: "inset(18% 12% 18% 12%)", duration: 1.3, ease: "expo.inOut" }, 0)
       .from(".hero-title", { yPercent: 40, opacity: 0, duration: 1, ease: "expo.out" }, .55)
       .from(".hero-sub, .hero-actions", { y: 20, opacity: 0, duration: .8, stagger: .1, ease: "power3.out" }, .85);
