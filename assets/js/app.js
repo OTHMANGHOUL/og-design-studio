@@ -143,21 +143,27 @@
 
   /* ---------------- hero slideshow: our strongest designs ---------------- */
   const Hero = (() => {
-    const IDS = [14, 12, 3, 24, 7, 11];
-    const items = IDS.map((id) => P.find((p) => p.id === id)).filter(Boolean);
+    // minimalist concept renders interleaved with the strongest real scenes
+    const concept = (file, ar, en) => ({ src: `assets/hero/${file}.webp`, name: T(`تصوّر مينيماليزم · ${ar}`, `Minimal concept · ${en}`), href: "#/start" });
+    const real = (id, k = 0) => { const p = P.find((x) => x.id === id); return p && { src: p.images[k], name: pname(p), href: `#/work/${p.id}` }; };
+    const items = [
+      concept("01_living", "معيشة", "Living"), real(14), concept("02_kitchen", "مطبخ", "Kitchen"), real(3),
+      concept("03_bedroom", "نوم رئيسية", "Master bedroom"), real(2), concept("04_bath", "حمّام", "Bathroom"), real(9, 1),
+      concept("05_office", "مكتب منزلي", "Home office"), concept("06_entry", "مدخل", "Entrance")
+    ].filter(Boolean);
     const box = $("#hero-slides"), bars = $("#hero-bars");
     if (!box || items.length < 2) return { start() {}, stop() {} };
-    const HOLD = 6.5; // seconds per design
+    const HOLD = 5.5; // seconds per design
     const nn = (n) => String(n).padStart(2, "0");
     // the first slide is already in the HTML for a fast first paint; build the rest
     const slides = [box.firstElementChild];
     items.slice(1).forEach((p) => {
       const d = document.createElement("div"); d.className = "hero-slide";
       d.innerHTML = `<img alt="" width="1448" height="1086" decoding="async">`;
-      d.firstChild.dataset.later = p.images[0];
+      d.firstChild.dataset.later = p.src;
       box.appendChild(d); slides.push(d);
     });
-    bars.innerHTML = items.map((p) => `<button type="button" aria-label="${esc(pname(p))}"><b></b></button>`).join("");
+    bars.innerHTML = items.map((p) => `<button type="button" aria-label="${esc(p.name)}"><b></b></button>`).join("");
     const fills = $$("b", bars);
     const load = (i) => {
       const img = $("img", slides[i]);
@@ -167,10 +173,10 @@
     const setMeta = (i) => {
       const p = items[i];
       $("#hero-count").textContent = `${nn(i + 1)} / ${nn(items.length)}`;
-      $("#hero-name").textContent = pname(p);
-      $("#hero-proj").href = `#/work/${p.id}`;
+      $("#hero-name").textContent = p.name;
+      $("#hero-proj").href = p.href;
     };
-    let cur = 0, timer = null, running = false, busy = false, drift = null, fillTw = null;
+    let cur = 0, timer = null, running = false, busy = false, drift = null, fillTw = null, queued = null;
     setMeta(0);
 
     const kenBurns = (i) => {
@@ -185,8 +191,9 @@
       fillTw = gsap.to(fills[i], { scaleX: 1, duration: HOLD, ease: "none" });
     };
     async function go(next) {
-      if (busy || next === cur || !hasGsap()) return;
-      busy = true; clearTimeout(timer);
+      if (!hasGsap() || next === cur) return;
+      if (busy) { queued = next; return; }
+      busy = true; queued = null; clearTimeout(timer);
       await load(next);
       const from = slides[cur], to = slides[next];
       const fwd = (next > cur || (cur === items.length - 1 && next === 0)) ? 1 : -1;
@@ -198,7 +205,14 @@
       gsap.fromTo("#hero-proj", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .7, ease: "power3.out", delay: .5 });
       cur = next;
       kenBurns(next); runFill(next);
-      gsap.timeline({ onComplete: () => { from.classList.remove("is-on"); from.style.zIndex = ""; to.style.zIndex = ""; gsap.set(to, { clearProps: "clipPath" }); busy = false; } })
+      let finished = false;
+      const done = () => {
+        if (finished) return; finished = true;
+        from.classList.remove("is-on"); from.style.zIndex = ""; to.style.zIndex = ""; gsap.set(to, { clearProps: "clipPath" }); busy = false;
+        if (queued !== null && queued !== cur) go(queued);
+      };
+      setTimeout(done, 2200); // never stay locked if frames are throttled
+      gsap.timeline({ onComplete: done })
         .fromTo(to, { clipPath: startClip }, { clipPath: "inset(0 0% 0 0%)", duration: 1.5, ease: "expo.inOut" })
         .to($("img", from), { xPercent: (fromRight ? -1 : 1) * 8, duration: 1.5, ease: "expo.inOut", overwrite: true }, 0);
       load((next + 1) % items.length); // warm up the one after
@@ -220,10 +234,74 @@
   // pause while the tab is hidden
   document.addEventListener("visibilitychange", () => { if (document.hidden) Hero.stop(); else if (current === "home") Hero.start(); });
 
+  /* ---------------- header: hide on scroll down, transparent over hero, pill, progress ---------------- */
+  const Header = (() => {
+    const hdr = $(".site-header"), nav = $(".nav"), pill = $(".nav-pill"), prog = $(".hdr-progress");
+    // rolling labels (built after i18n has set the text)
+    $$(".nav a:not(.nav-cta)").forEach((a) => {
+      const t = a.textContent.trim();
+      a.innerHTML = `<span class="roll"><span>${esc(t)}</span><span aria-hidden="true">${esc(t)}</span></span>`;
+    });
+    const cta = $(".nav a.nav-cta");
+    if (cta) cta.insertAdjacentHTML("beforeend", '<svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+
+    const place = (a) => {
+      if (!a || a.classList.contains("nav-cta") || getComputedStyle(nav).display === "none") { pill.classList.remove("on"); return; }
+      const nr = nav.getBoundingClientRect(), r = a.getBoundingClientRect();
+      pill.style.width = r.width + "px";
+      pill.style.transform = `translateX(${r.left - nr.left}px)`;
+      pill.classList.add("on");
+    };
+    const active = () => $('.nav a[aria-current="page"]:not(.nav-cta)');
+    $$(".nav a").forEach((a) => {
+      a.addEventListener("mouseenter", () => place(a));
+      a.addEventListener("focus", () => place(a));
+    });
+    nav.addEventListener("mouseleave", () => place(active()));
+    addEventListener("resize", () => place(active()));
+
+    // magnetic CTA
+    if (cta && matchMedia("(pointer: fine)").matches && !reduce) {
+      cta.addEventListener("pointermove", (e) => {
+        const r = cta.getBoundingClientRect();
+        const x = (e.clientX - r.left - r.width / 2) * 0.25, y = (e.clientY - r.top - r.height / 2) * 0.35;
+        cta.style.transform = `translate(${x}px, ${y}px)`;
+      });
+      cta.addEventListener("pointerleave", () => { cta.style.transform = ""; });
+    }
+
+    let lastY = scrollY, ticking = false, home = false;
+    const update = () => {
+      ticking = false;
+      const y = Math.max(0, scrollY), menuOpen = !$("#mobile-nav").hidden;
+      const heroH = home ? ($('[data-view="home"] .hero')?.offsetHeight || innerHeight) : 0;
+      hdr.classList.toggle("on-hero", home && !menuOpen && y < heroH - hdr.offsetHeight - 10);
+      const down = y > lastY + 4, up = y < lastY - 4;
+      if (menuOpen || y < 140) hdr.classList.remove("is-hidden");
+      else if (down) hdr.classList.add("is-hidden");
+      else if (up) hdr.classList.remove("is-hidden");
+      lastY = y;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      prog.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+    };
+    addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    return {
+      route(view) {
+        home = view === "home";
+        document.documentElement.classList.toggle("route-home", home);
+        hdr.classList.remove("is-hidden"); lastY = scrollY;
+        update();
+        requestAnimationFrame(() => place(active()));
+      },
+      update
+    };
+  })();
+
   /* ---------------- mobile menu ---------------- */
   const menuBtn = $(".menu-btn"), mnav = $("#mobile-nav");
   const setMenu = (open) => {
     menuBtn.setAttribute("aria-expanded", open); mnav.hidden = !open; document.body.style.overflow = open ? "hidden" : "";
+    Header.update();
     menuBtn.setAttribute("aria-label", open ? T("إغلاق القائمة", "Close menu") : T("فتح القائمة", "Open menu"));
   };
   menuBtn.addEventListener("click", () => setMenu(menuBtn.getAttribute("aria-expanded") !== "true"));
@@ -266,6 +344,7 @@
     revealView(r.view);
     window.Live?.onView(r.view);
     r.view === "home" ? Hero.start() : Hero.stop();
+    Header.route(r.view);
   };
   const curtain = $(".curtain"), curtainLogo = $(".curtain img");
   const route = () => {
