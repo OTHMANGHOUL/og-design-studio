@@ -49,7 +49,12 @@
     </header>
     <div class="chat-log" aria-live="polite"></div>
     <div class="chat-chips"></div>
+    <div class="chat-preview" hidden><img alt=""><button type="button" aria-label="${T("إزالة الصورة", "Remove photo")}">×</button></div>
     <form class="chat-form">
+      <input type="file" accept="image/*" class="chat-file" hidden>
+      <button type="button" class="chat-attach" aria-label="${T("إرفاق صورة لمساحتك", "Attach a photo of your space")}" title="${T("إرفاق صورة", "Attach a photo")}">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20.5 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
       <label class="sr-only" for="chat-in">${T("اكتب رسالتك", "Type your message")}</label>
       <textarea id="chat-in" rows="1" maxlength="1200" placeholder="${T("اكتب رسالتك…", "Type your message…")}" dir="auto"></textarea>
       <button type="submit" class="chat-send" aria-label="${T("إرسال", "Send")}">
@@ -65,6 +70,30 @@
   const input = panel.querySelector("textarea");
   const send = panel.querySelector(".chat-send");
   const waLink = panel.querySelector(".chat-wa");
+  const fileIn = panel.querySelector(".chat-file");
+  const preview = panel.querySelector(".chat-preview");
+  let pending = null; // { mime, data, url } of the photo waiting to be sent
+
+  // shrink a photo in the browser (max 1280px JPEG) before it is sent
+  const shrink = (file) => new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, 1280 / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement("canvas");
+      c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      const durl = c.toDataURL("image/jpeg", 0.82);
+      resolve({ mime: "image/jpeg", data: durl.split(",")[1], url: durl });
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); reject(new Error("bad image")); };
+    im.src = url;
+  });
+  const setPending = (p) => {
+    pending = p;
+    preview.hidden = !p;
+    if (p) preview.querySelector("img").src = p.url;
+  };
 
   const updateWa = () => {
     const lastUser = [...state.messages].reverse().find((m) => m.role === "user");
@@ -72,11 +101,11 @@
     waLink.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(text);
   };
 
-  const bubble = (role, text) => {
+  const bubble = (role, text, img) => {
     const d = document.createElement("div");
     d.className = "chat-msg " + (role === "user" ? "is-user" : "is-bot");
     d.dir = "auto";
-    d.innerHTML = fmt(text);
+    d.innerHTML = (img ? (img.url ? '<img class="chat-img" alt="" src="' + img.url + '">' : '<span class="chat-img-tag">📷 ' + T("صورة", "Photo") + "</span>") : "") + fmt(text);
     log.append(d);
     log.scrollTop = log.scrollHeight;
     return d;
@@ -84,7 +113,7 @@
   const render = () => {
     log.innerHTML = "";
     bubble("assistant", GREETING);
-    state.messages.forEach((m) => bubble(m.role, m.content));
+    state.messages.forEach((m) => bubble(m.role, m.content, m.img ? {} : null));
     chips.innerHTML = state.messages.length ? "" : CHIPS.map((c) => `<button type="button">${esc(c)}</button>`).join("");
     updateWa();
   };
@@ -92,12 +121,15 @@
   let busy = false;
   const ask = async (text) => {
     text = text.trim();
-    if (!text || busy) return;
+    const img = pending;
+    if (busy || (!text && !img)) return;
+    if (!text) text = T("أرسلت لكم صورة.", "I've sent you a photo.");
+    setPending(null);
     busy = true; send.disabled = true;
     chips.innerHTML = "";
-    state.messages.push({ role: "user", content: text });
+    state.messages.push(img ? { role: "user", content: text, img: 1 } : { role: "user", content: text });
     save();
-    bubble("user", text);
+    bubble("user", text, img);
     updateWa();
     const typing = document.createElement("div");
     typing.className = "chat-msg is-bot chat-typing";
@@ -114,7 +146,7 @@
         method: "POST",
         redirect: "follow",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ type: "chat", sid: state.sid, lang: EN ? "en" : "ar", page: location.hash || "#/", messages: state.messages.slice(-16) }),
+        body: JSON.stringify({ type: "chat", sid: state.sid, lang: EN ? "en" : "ar", page: location.hash || "#/", messages: state.messages.slice(-16).map((m) => ({ role: m.role, content: m.content })), image: img ? { mime: img.mime, data: img.data } : undefined }),
         signal: ctl.signal
       });
       clearTimeout(timer);
@@ -158,6 +190,14 @@
   btn.addEventListener("click", () => (panel.hidden ? open() : close()));
   panel.querySelector(".chat-x").addEventListener("click", close);
   panel.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  panel.querySelector(".chat-attach").addEventListener("click", () => fileIn.click());
+  fileIn.addEventListener("change", async () => {
+    const f = fileIn.files && fileIn.files[0];
+    fileIn.value = "";
+    if (!f || !/^image\//.test(f.type)) return;
+    try { setPending(await shrink(f)); input.focus(); } catch (e) { /* unreadable file: ignore */ }
+  });
+  preview.querySelector("button").addEventListener("click", () => setPending(null));
   chips.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) ask(b.textContent); });
   form.addEventListener("submit", (e) => { e.preventDefault(); const v = input.value; input.value = ""; input.style.height = ""; ask(v); });
   input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
