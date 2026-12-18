@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://image.pollinations.ai">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Zain:wght@400;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=16">
+<link rel="stylesheet" href="assets/css/style.css?v=18">
 </head>
 <body>
 <a class="skip" href="#main" data-en="Skip to content">تخطَّ إلى المحتوى</a>
@@ -64,14 +64,25 @@
   <span class="hdr-progress" aria-hidden="true"></span>
 </header>
 <nav class="mobile-nav" id="mobile-nav" aria-label="القائمة" data-en-aria="Menu" hidden>
-  <a href="#/" data-en="Home">الرئيسية</a>
-  <a href="#/work" data-en="Our work">أعمالنا</a>
-  <a href="#/site" data-en="Site supervision">الإشراف الميداني</a>
-  <a href="#/styles" data-en="Design styles">المدارس التصميمية</a>
-  <a href="#/tips" data-en="Design tips">نصائح تصميمية</a>
-  <a href="#/about" data-en="About us">من نحن</a>
-  <a href="#/consult" data-en="Paid consultation">استشارة مدفوعة</a>
-  <a href="#/start" data-en="Start your project">ابدأ مشروعك</a>
+  <div class="mn-group">
+    <p class="mn-label" data-en="Studio">الاستوديو</p>
+    <a href="#/" data-en="Home">الرئيسية</a>
+    <a href="#/work" data-en="Our work">أعمالنا</a>
+    <a href="#/site" data-en="Site supervision">الإشراف الميداني</a>
+    <a href="#/about" data-en="About us">من نحن</a>
+  </div>
+  <div class="mn-group">
+    <p class="mn-label" data-en="Design guide">دليل التصميم</p>
+    <a href="#/styles" data-en="Design styles">المدارس التصميمية</a>
+    <a href="#/commercial" data-en="Commercial design">التصميم التجاري</a>
+    <a href="#/exterior" data-en="Exteriors">الواجهات الخارجية</a>
+    <a href="#/landscape" data-en="Landscape">اللاندسكيب</a>
+    <a href="#/tips" data-en="Design tips">نصائح تصميمية</a>
+  </div>
+  <div class="mn-cta">
+    <a class="btn btn-solid" href="#/start" data-en="Start your project">ابدأ مشروعك</a>
+    <a class="btn btn-line" href="#/consult" data-en="Paid consultation">استشارة مدفوعة</a>
+  </div>
 </nav>
 
 <main id="main" tabindex="-1">
@@ -159,6 +170,14 @@
       <a class="guide-card" href="#/tips">
         <img src="assets/work/30/13.webp" alt="" loading="lazy" decoding="async" width="1500" height="2000">
         <span><strong data-en="Design tips for every space">نصائح تصميمية لكل مساحة</strong><small data-en="From the kitchen to the clinic, shown in our real projects">من المطبخ إلى العيادة، موضّحة بمشاريعنا الحقيقية</small></span>
+      </a>
+      <a class="guide-card" href="#/commercial">
+        <img src="assets/commercial/dental.webp" alt="" loading="lazy" decoding="async" width="1536" height="1024">
+        <span><strong data-en="Commercial interiors">التصميم الداخلي التجاري</strong><small data-en="Clinics, centres, showrooms, shops and offices">عيادات، مراكز، معارض، محلات وشركات</small></span>
+      </a>
+      <a class="guide-card" href="#/landscape">
+        <img src="assets/landscape/villa_garden.webp" alt="" loading="lazy" decoding="async" width="1536" height="1024">
+        <span><strong data-en="Exteriors & landscape">الواجهات واللاندسكيب</strong><small data-en="Facades, gardens, terraces and roofs">واجهات، حدائق، تراسات وأسطح</small></span>
       </a>
     </div>
   </section>
@@ -259,6 +278,12 @@
 <section class="view" data-view="styles" hidden>
   <div class="page-head guide-head">
     <p class="eyebrow" data-en="Design guide">دليل التصميم</p>
+    <nav class="guide-switch" aria-label="أقسام دليل التصميم" data-en-aria="Design guide sections">
+      <a href="#/styles" data-k="styles" data-en="Residential interiors">داخلي سكني</a>
+      <a href="#/commercial" data-k="commercial" data-en="Commercial interiors">داخلي تجاري</a>
+      <a href="#/exterior" data-k="exterior" data-en="Exteriors">واجهات خارجية</a>
+      <a href="#/landscape" data-k="landscape" data-en="Landscape">لاندسكيب</a>
+    </nav>
     <h1 data-en="Design styles, simply">المدارس التصميمية ببساطة</h1>
     <p data-en="Not sure what to call the look you like? Here is each style explained in plain words: how to recognise it, its colours, and who it suits. Hover or tap the dots on each picture to discover its key pieces.">لا تعرف اسم الستايل الذي يعجبك؟ هنا نشرح كل مدرسة تصميمية بكلمات بسيطة: كيف تعرفها، ما ألوانها، ولمن تناسب. مرّر المؤشر أو اضغط على النقاط داخل كل صورة لتتعرف على أهم قطعها.</p>
   </div>
@@ -268,6 +293,29 @@
     <h2 data-en="Found your style?">وجدت الستايل الذي يشبهك؟</h2>
     <p data-en="Tell us about your space and we will design it in the style you love.">أخبرنا عن مساحتك وسنصمّمها بالستايل الذي تحبه.</p>
     <div class="guide-end-btns"><a class="btn btn-solid" href="#/start" data-en="Start your project">ابدأ مشروعك</a><a class="btn btn-line" href="#/tips" data-en="Design tips by space">نصائح حسب المساحة</a></div>
+  </div>
+</section>
+
+<!-- ============ SPACE GUIDES (commercial / exterior / landscape) ============ -->
+<section class="view" data-view="spaces" hidden>
+  <div class="page-head guide-head">
+    <p class="eyebrow" data-en="Design guide">دليل التصميم</p>
+    <nav class="guide-switch" aria-label="أقسام دليل التصميم" data-en-aria="Design guide sections">
+      <a href="#/styles" data-k="styles" data-en="Residential interiors">داخلي سكني</a>
+      <a href="#/commercial" data-k="commercial" data-en="Commercial interiors">داخلي تجاري</a>
+      <a href="#/exterior" data-k="exterior" data-en="Exteriors">واجهات خارجية</a>
+      <a href="#/landscape" data-k="landscape" data-en="Landscape">لاندسكيب</a>
+    </nav>
+    <h1 id="sg-title"></h1>
+    <p id="sg-lead"></p>
+  </div>
+  <div class="sg-cats" id="sg-cats" role="group" aria-label="الفئات" data-en-aria="Categories"></div>
+  <nav class="filters guide-index" id="sg-index" aria-label="الأنواع" data-en-aria="Types"></nav>
+  <div class="styles-list" id="sg-list"></div>
+  <div class="guide-end">
+    <h2 data-en="Planning a project like this?">تخطط لمشروع مثل هذا؟</h2>
+    <p data-en="Tell us about your space and we will design it around your business and your style.">أخبرنا عن مساحتك وسنصمّمها حسب نشاطك والستايل الذي تحبه.</p>
+    <div class="guide-end-btns"><a class="btn btn-solid" href="#/start" data-en="Start your project">ابدأ مشروعك</a><a class="btn btn-line" href="#/consult" data-en="Book a consultation">احجز استشارة</a></div>
   </div>
 </section>
 
@@ -316,6 +364,7 @@
       <h2 id="ceo-name" data-en-html="Othman Ghoul<span lang=&quot;ar&quot;>عثمان غول</span>">عثمان غول<span lang="en" translate="no"> Othman Ghoul</span></h2>
       <p class="ceo-tags" lang="en" translate="no">Designer | Researcher | Educator | AI Trainer</p>
       <p data-en="Othman Mohammad Ahmad Ghoul is an interior designer, master’s researcher, university lecturer and international trainer in interior design and applied AI, from Tulkarm. He founded and runs O.G Design Studio, founded O.G Academy for professional education and training, and has more than eight years of professional interior design experience.">عثمان محمد أحمد غول مصمم داخلي وباحث ماجستير ومحاضر جامعي ومدرب دولي في التصميم الداخلي وتوظيف الذكاء الاصطناعي، من مدينة طولكرم. أسّس O.G Design Studio ويديره، وأسّس O.G Academy للتعليم والتدريب المهني، ويملك خبرة مهنية في التصميم الداخلي تزيد على ثماني سنوات.</p>
+      <p class="ceo-badge" data-en-html="<strong>The first certified Palestinian trainer</strong> in integrating artificial intelligence into interior design, and one of the first in the Middle East."><strong>أول مدرب فلسطيني معتمد</strong> في مجال دمج الذكاء الاصطناعي بالتصميم الداخلي، ومن الأوائل في الشرق الأوسط.</p>
       <h3 data-en="Academic path">المسيرة الأكاديمية</h3>
       <ul class="plain">
         <li data-en="Lecturer, Interior Design Department, Faculty of Fine Arts, An-Najah National University.">محاضر في قسم التصميم الداخلي بكلية الفنون الجميلة، جامعة النجاح الوطنية.</li>
@@ -444,13 +493,16 @@
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-<script src="assets/config.js?v=16" defer></script>
-<script src="assets/js/i18n.js?v=16" defer></script>
-<script src="assets/projects.js?v=16" defer></script>
-<script src="assets/js/brief-data.js?v=16" defer></script>
-<script src="assets/js/styles-guide.js?v=16" defer></script>
-<script src="assets/js/style-spots.js?v=16" defer></script>
-<script src="assets/js/live.js?v=16" defer></script>
-<script src="assets/js/app.js?v=16" defer></script>
+<script src="assets/config.js?v=18" defer></script>
+<script src="assets/js/i18n.js?v=18" defer></script>
+<script src="assets/projects.js?v=18" defer></script>
+<script src="assets/js/brief-data.js?v=18" defer></script>
+<script src="assets/js/styles-guide.js?v=18" defer></script>
+<script src="assets/js/style-spots.js?v=18" defer></script>
+<script src="assets/js/commercial-guide.js?v=18" defer></script>
+<script src="assets/js/outdoor-guide.js?v=18" defer></script>
+<script src="assets/js/space-spots.js?v=18" defer></script>
+<script src="assets/js/live.js?v=18" defer></script>
+<script src="assets/js/app.js?v=18" defer></script>
 </body>
 </html>

@@ -381,19 +381,26 @@
           }).join("")}</div>
         </section>`).join("");
 
-      // index chips scroll to the section instead of changing the route
-      $$(".guide-index .chip").forEach((c) => c.addEventListener("click", (e) => {
+      bindChips();
+      bindSpots();
+      observeSections();
+    };
+    // index chips scroll to the section instead of changing the route
+    const bindChips = () => $$(".guide-index .chip[data-go]:not([data-b])").forEach((c) => { c.dataset.b = 1; c.addEventListener("click", (e) => {
         e.preventDefault();
         const el = document.getElementById(c.dataset.go);
         if (!el) return;
         const y = el.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 72) - 80;
         scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
         history.replaceState(null, "", c.getAttribute("href"));
-      }));
+      }); });
 
-      // hotspots: hover on desktop, tap on touch; one open at a time
-      const closeAll = (except) => $$(".spot.is-open").forEach((b) => { if (b !== except) { b.classList.remove("is-open"); b.setAttribute("aria-expanded", "false"); } });
-      $$(".spot").forEach((b) => {
+    // hotspots: hover on desktop, tap on touch; one open at a time
+    const closeAll = (except) => $$(".spot.is-open").forEach((b) => { if (b !== except) { b.classList.remove("is-open"); b.setAttribute("aria-expanded", "false"); } });
+    let docBound = false;
+    const bindSpots = () => {
+      $$(".spot:not([data-b])").forEach((b) => {
+        b.dataset.b = 1;
         const place = () => {
           const pic = b.parentElement.getBoundingClientRect(), r = b.getBoundingClientRect();
           b.classList.toggle("flip-x", r.left - pic.left > pic.width * .55);
@@ -407,20 +414,82 @@
           closeAll(b); b.classList.toggle("is-open", open); b.setAttribute("aria-expanded", open);
         });
       });
+      if (docBound) return; docBound = true;
       document.addEventListener("click", () => closeAll());
       document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
-
-      // highlight the chip of the section in view
+    };
+    // highlight the chip of the section in view
+    const observeSections = () => {
       const io2 = new IntersectionObserver((ents) => ents.forEach((en) => {
         if (!en.isIntersecting) return;
         $$(`.guide-index .chip`).forEach((c) => c.classList.toggle("is-on", c.dataset.go === en.target.id));
       }), { rootMargin: "-40% 0px -55% 0px" });
-      $$(".style-item, .tip-space").forEach((el) => io2.observe(el));
+      $$(".style-item:not([data-o]), .tip-space:not([data-o])").forEach((el) => { el.dataset.o = 1; io2.observe(el); });
     };
     const open = (view, q) => {
       build();
       const id = q?.get("s");
       if (id) setTimeout(() => $(`.guide-index .chip[data-go="${view === "styles" ? "st" : "tp"}-${id}"]`)?.click(), 350);
+    };
+    return { open, spotHtml, bindChips, bindSpots, observeSections, pad };
+  })();
+
+  /* ---------------- design guide: commercial, exterior, landscape ---------------- */
+  const SpaceGuide = (() => {
+    const G = window.SPACE_GUIDES || {}, SP = window.SPACE_SPOTS || {}, SG = window.STYLE_GUIDE || [];
+    const HEAD = {
+      commercial: [T("التصميم الداخلي التجاري", "Commercial interiors"), T("لكل نشاط تجاري احتياجاته الخاصة. اختر نوع مشروعك لترى الستايل الذي يناسبه وما يحتاجه الفراغ، مع صورة تفاعلية تشرح أهم عناصره.", "Every business has its own needs. Pick your type of project to see the style that suits it and what the space needs, with an interactive picture explaining its key pieces.")],
+      exterior: [T("الواجهات الخارجية", "Exteriors & facades"), T("الواجهة أول ما يراه الناس من بيتك أو مشروعك. هنا نشرح أشهر أنواع الواجهات السكنية والتجارية بكلمات بسيطة، مع صور تفاعلية لأهم عناصرها.", "The facade is the first thing people see of your home or business. Here are the main residential and commercial facade types in plain words, with interactive pictures of their key elements.")],
+      landscape: [T("اللاندسكيب والحدائق", "Landscape & gardens"), T("الحديقة والتراس امتداد للمكان الداخلي. تعرّف على أفكار للحدائق السكنية واللاندسكيب التجاري والتراسات والأسطح، مع شرح تفاعلي لكل عنصر.", "Gardens and terraces extend the indoors. Explore ideas for residential gardens, commercial landscape, terraces and roofs, with each element explained interactively.")]
+    };
+    let kind = null, cat = null;
+    const itemHtml = (it, i, list) => {
+      const p = it.work && P.find((x) => x.id === it.work);
+      const st = SG.find((x) => x.id === it.style);
+      const spots = SP[it.id] || [];
+      const L = (k) => (EN ? it[k + "En"] : it[k + "Ar"]);
+      return `<article class="style-item" id="sp-${it.id}">
+        <figure class="style-fig">
+          <div class="style-pic${it.tall ? " tall" : ""}">
+            <img src="${it.img}" alt="${esc(EN ? it.en : it.ar)}" loading="lazy" decoding="async">
+            ${spots.map(Guide.spotHtml).join("")}
+          </div>
+          <figcaption>${p ? `<a href="#/work/${p.id}">${T("من أعمالنا", "From our work")}: ${esc(pname(p))}</a>` : T("صورة توضيحية مولّدة بالذكاء الاصطناعي", "Illustrative AI-generated image")}${spots.length ? ` · <span class="spot-hint">${T(`${new Intl.NumberFormat(LOCALE).format(spots.length)} عناصر تفاعلية`, `${spots.length} interactive pieces`)}</span>` : ""}</figcaption>
+        </figure>
+        <div class="style-copy">
+          <p class="style-no" dir="ltr">${Guide.pad(i + 1)} / ${Guide.pad(list.length)}</p>
+          <h2>${esc(EN ? it.en : it.ar)}</h2>
+          ${st ? `<a class="style-chip" href="#/styles?s=${st.id}">${T("الستايل المقترح:", "Suggested style:")} <b>${esc(EN ? st.en : st.ar)}</b></a>` : ""}
+          <p class="style-about">${esc(L("about"))}</p>
+          <h3>${T("ما يحتاجه هذا الفراغ", "What this space needs")}</h3>
+          <ul class="style-signs">${L("needs").map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+          <a class="btn btn-line" href="#/start">${T("صمّم مشروعًا مشابهًا", "Design something similar")}</a>
+        </div>
+      </article>`;
+    };
+    const renderCat = (c) => {
+      cat = c;
+      const g = G[kind], list = g.items.filter((x) => x.cat === c);
+      $$("#sg-cats .chip").forEach((b) => { const on = b.dataset.cat === c; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); });
+      $("#sg-index").innerHTML = list.map((it) => `<a class="chip" href="#/${kind}?c=${c}&s=${it.id}" data-go="sp-${it.id}">${esc(EN ? it.en : it.ar)}</a>`).join("");
+      $("#sg-list").innerHTML = list.map(itemHtml).join("");
+      Guide.bindChips(); Guide.bindSpots(); Guide.observeSections();
+    };
+    const open = (k, q) => {
+      const g = G[k]; if (!g) return;
+      if (kind !== k) {
+        kind = k;
+        $("#sg-title").textContent = HEAD[k][0];
+        $("#sg-lead").textContent = HEAD[k][1];
+        $("#sg-cats").innerHTML = g.cats.map((c) => `<button type="button" class="chip" data-cat="${c.id}" aria-pressed="false">${esc(EN ? c.en : c.ar)} <span class="n">${new Intl.NumberFormat(LOCALE).format(g.items.filter((x) => x.cat === c.id).length)}</span></button>`).join("");
+        $$("#sg-cats .chip").forEach((b) => b.addEventListener("click", () => { history.replaceState(null, "", `#/${kind}?c=${b.dataset.cat}`); renderCat(b.dataset.cat); }));
+        cat = null;
+      }
+      const want = q?.get("c") && g.cats.some((c) => c.id === q.get("c")) ? q.get("c") : (cat || g.cats[0].id);
+      renderCat(want);
+      document.title = HEAD[k][0] + " — O.G Design Studio";
+      const id = q?.get("s");
+      if (id) setTimeout(() => $(`#sg-index .chip[data-go="sp-${id}"]`)?.click(), 350);
     };
     return { open };
   })();
@@ -441,6 +510,7 @@
     if (!parts.length) return { view: "home" };
     if (parts[0] === "work" && parts[1]) return { view: "project", id: +parts[1] };
     if (["work", "site", "about", "start", "consult", "thanks", "styles", "tips"].includes(parts[0])) return { view: parts[0], q };
+    if (["commercial", "exterior", "landscape"].includes(parts[0])) return { view: "spaces", kind: parts[0], q };
     return { view: "home" };
   };
   const show = (r) => {
@@ -448,13 +518,15 @@
     $$(".view").forEach((v) => (v.hidden = v.dataset.view !== r.view));
     $$(".nav a, .mobile-nav a").forEach((a) => {
       const target = a.getAttribute("href").replace("#/", "") || "home";
-      const on = target === r.view || (r.view === "project" && target === "work") || (r.view === "tips" && target === "styles" && !a.closest(".mobile-nav"));
+      const on = target === r.view || (r.view === "project" && target === "work") || ((r.view === "tips" || r.view === "spaces") && target === "styles" && !a.closest(".mobile-nav")) || (r.view === "spaces" && target === r.kind);
       on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
     });
-    if (r.view !== "project") document.title = TITLES[r.view] || TITLES.home;
+    if (r.view !== "project" && r.view !== "spaces") document.title = TITLES[r.view] || TITLES.home;
     if (r.view === "work") applyFilter(r.q?.get("f") || "all");
     if (r.view === "start") Wizard.mount();
     if (r.view === "styles" || r.view === "tips") Guide.open(r.view, r.q);
+    if (r.view === "spaces") SpaceGuide.open(r.kind, r.q);
+    $$(".guide-switch a").forEach((a) => { const on = a.dataset.k === (r.kind || r.view); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
     window.scrollTo(0, 0);
     current = r.view;
     if (!first) $("#main").focus({ preventScroll: true });
