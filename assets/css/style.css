@@ -599,3 +599,99 @@ html.route-home .hero { margin-top: calc(-1 * var(--header-h)); min-height: 100s
   .latest-media { min-height: 0; aspect-ratio: 4 / 5; }
 }
 @media (prefers-reduced-motion: reduce) { .latest-media img { transition: none; transform: none; } }
+
+/* ================= design guide ================= */
+.guide-head .eyebrow, .guide-end .eyebrow { font-size: 14px; font-weight: 600; letter-spacing: .08em; color: var(--muted); margin-bottom: 14px; }
+.guide-index { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+.guide-index::-webkit-scrollbar { display: none; }
+.guide-index .chip { display: inline-flex; align-items: center; white-space: nowrap; flex: none; }
+.styles-list { padding: 10px var(--gutter) 40px; display: grid; gap: clamp(64px, 9vw, 130px); }
+.style-item { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); align-items: center; scroll-margin-top: 160px; }
+.style-item:nth-child(even) .style-fig { order: 2; }
+.style-fig { margin: 0; }
+.style-pic { position: relative; border-radius: 18px; overflow: visible; }
+.style-pic img { display: block; width: 100%; height: auto; border-radius: 18px; background: var(--stone); }
+.style-fig figcaption { margin-top: 12px; font-size: 14px; color: var(--muted); }
+.style-fig figcaption a { text-decoration: underline; text-underline-offset: 3px; }
+.style-no { font-size: 14px; color: var(--muted); margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+.style-copy h2 { font-size: clamp(40px, 4.6vw, 68px); margin-bottom: 6px; }
+.style-tag { font-size: 19px; font-weight: 600; margin-bottom: 18px; }
+.style-about { font-size: 17px; line-height: 1.95; color: var(--muted); margin-bottom: 24px; max-width: 54ch; }
+.style-copy h3 { font-size: 16px; font-weight: 700; margin: 0 0 10px; }
+.style-signs { list-style: none; padding: 0; margin: 0 0 22px; display: grid; gap: 8px; }
+.style-signs li { position: relative; padding-inline-start: 22px; line-height: 1.7; }
+.style-signs li::before { content: ""; position: absolute; inset-inline-start: 2px; top: .72em; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
+.style-palette { display: flex; gap: 8px; margin-bottom: 22px; }
+.style-palette span { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); }
+.style-suits { line-height: 1.8; margin-bottom: 24px; }
+
+/* hotspots */
+.spot { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; padding: 0; border: 0; background: none; cursor: pointer; z-index: 2; }
+.spot i { position: absolute; inset: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,.35), 0 4px 14px rgba(0,0,0,.35); transition: transform .25s var(--ease-out); }
+.spot i::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: #111; }
+.spot::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(255,255,255,.9); animation: spotPulse 2.2s ease-out infinite; }
+@keyframes spotPulse { 0% { transform: scale(.6); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+.spot:hover i, .spot:focus-visible i, .spot.is-open i { transform: scale(1.18); }
+.spot-card { position: absolute; top: 50%; left: calc(100% + 6px); transform: translateY(-50%) scale(.96); width: max-content; max-width: min(280px, 62vw); padding: 14px 16px; border-radius: 14px; background: rgba(12,12,12,.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: #fff; text-align: start; font-size: 14px; line-height: 1.7; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s, transform .2s, visibility .2s; box-shadow: 0 16px 40px rgba(0,0,0,.35); }
+.spot-card b { display: flex; align-items: center; gap: 8px; font-size: 15px; margin-bottom: 4px; }
+.spot-card b em { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(255,255,255,.5); flex: none; }
+.spot-card > span { display: block; color: rgba(255,255,255,.82); }
+.spot.flip-x .spot-card { left: auto; right: calc(100% + 6px); }
+.spot.flip-y .spot-card { top: auto; bottom: -10px; transform: scale(.96); }
+.spot:not(.flip-y) .spot-card { }
+.spot:hover .spot-card, .spot:focus-visible .spot-card, .spot.is-open .spot-card { opacity: 1; visibility: visible; transform: translateY(-50%) scale(1); }
+.spot.flip-y:hover .spot-card, .spot.flip-y:focus-visible .spot-card, .spot.flip-y.is-open .spot-card { transform: scale(1); }
+.spot:hover, .spot:focus-visible, .spot.is-open { z-index: 5; }
+@media (hover: none) { .spot:hover .spot-card { opacity: 0; visibility: hidden; } .spot.is-open .spot-card { opacity: 1; visibility: visible; } }
+@media (prefers-reduced-motion: reduce) { .spot::before { animation: none; } }
+
+/* tips */
+.tips-list { padding: 10px var(--gutter) 40px; display: grid; gap: clamp(56px, 8vw, 110px); }
+.tip-space { scroll-margin-top: 160px; }
+.tip-space > h2 { font-size: clamp(36px, 4.4vw, 64px); margin-bottom: 28px; }
+.tip-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.tip { background: var(--stone); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
+.tip-pic { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; }
+.tip-pic img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease-out); }
+.tip-pic:hover img { transform: scale(1.05); }
+.tip-pic small { position: absolute; bottom: 12px; inset-inline-start: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(0,0,0,.55); color: #fff; font-size: 12px; backdrop-filter: blur(6px); }
+.tip-body { padding: 22px 22px 26px; }
+.tip-no { display: inline-block; font-size: 13px; color: var(--muted); margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+.tip-body h3 { font-size: 21px; margin-bottom: 10px; line-height: 1.45; }
+.tip-body p { color: var(--muted); line-height: 1.9; font-size: 16px; }
+
+.guide-end { margin: 40px var(--gutter) 110px; padding: clamp(36px, 6vw, 80px); border-radius: 24px; background: var(--inv-bg); color: var(--inv-fg); text-align: center; }
+.guide-end h2 { font-size: clamp(32px, 4vw, 56px); margin-bottom: 14px; }
+.guide-end p { opacity: .78; margin: 0 auto 28px; max-width: 48ch; line-height: 1.8; }
+.guide-end-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.guide-end .btn-solid { background: var(--inv-fg); color: var(--inv-bg); border-color: var(--inv-fg); }
+.guide-end .btn-line { color: var(--inv-fg); border-color: rgba(255,255,255,.4); }
+[data-theme="dark"] .guide-end .btn-line { border-color: rgba(0,0,0,.35); }
+
+/* homepage teaser */
+.guide-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.guide-card { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: 18px; overflow: hidden; color: #fff; }
+.guide-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease-out); }
+.guide-card:hover img { transform: scale(1.05); }
+.guide-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.72), rgba(0,0,0,0) 60%); }
+.guide-card span { position: absolute; z-index: 1; inset-inline: 24px; bottom: 22px; display: grid; gap: 6px; }
+.guide-card strong { font-size: clamp(22px, 2.4vw, 32px); line-height: 1.35; }
+.guide-card small { font-size: 15px; opacity: .85; line-height: 1.6; }
+
+[dir="rtl"] .style-copy h2, [dir="rtl"] .tip-space > h2 { line-height: 1.3; }
+@media (max-width: 1000px) {
+  .style-item { grid-template-columns: 1fr; }
+  .style-item:nth-child(even) .style-fig { order: 0; }
+  .tip-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  .tip-grid { grid-template-columns: 1fr; }
+  .tip-pic { aspect-ratio: 4 / 3; }
+  .guide-cards { grid-template-columns: 1fr; }
+  .guide-card { aspect-ratio: 4 / 3; }
+  .spot { width: 30px; height: 30px; margin: -15px 0 0 -15px; }
+  .spot-card { max-width: 58vw; font-size: 13px; padding: 12px 13px; }
+}
+.style-pic.tall { max-width: 520px; margin-inline: auto; }
+.guide-index .chip { text-decoration: none; }
+.tip-pic small { bottom: auto; top: 12px; }

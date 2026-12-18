@@ -325,12 +325,112 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !mnav.hidden) { setMenu(false); menuBtn.focus(); } });
   matchMedia("(min-width: 1061px)").addEventListener?.("change", (e) => { if (e.matches) setMenu(false); });
 
+  /* ---------------- design guide: styles + tips ---------------- */
+  const Guide = (() => {
+    let built = false;
+    const SG = window.STYLE_GUIDE || [], TIPS = window.SPACE_TIPS || [], SPOTS = window.STYLE_SPOTS || {};
+    const L = (o, k) => (EN ? o[k + "En"] : o[k + "Ar"]);
+    const num = (n) => new Intl.NumberFormat(LOCALE).format(n);
+    const pad = (n) => String(n).padStart(2, "0");
+    const spotHtml = (s, i) => {
+      const [name, desc] = EN ? s.en : s.ar;
+      return `<button type="button" class="spot" style="left:${s.x}%;top:${s.y}%" aria-expanded="false" aria-label="${esc(name)}">
+        <i aria-hidden="true"></i>
+        <span class="spot-card" role="tooltip"><b>${s.c ? `<em style="background:${s.c}"></em>` : ""}${esc(name)}</b><span>${esc(desc)}</span></span>
+      </button>`;
+    };
+    const build = () => {
+      if (built) return; built = true;
+      $("#style-index").innerHTML = SG.map((s) => `<a class="chip" href="#/styles?s=${s.id}" data-go="st-${s.id}">${esc(EN ? s.en : s.ar)}</a>`).join("");
+      $("#styles-list").innerHTML = SG.map((s, i) => {
+        const p = s.work && P.find((x) => x.id === s.work);
+        const spots = SPOTS[s.id] || [];
+        return `<article class="style-item" id="st-${s.id}">
+          <figure class="style-fig">
+            <div class="style-pic${s.tall ? " tall" : ""}">
+              <img src="${s.img}" alt="${esc(T("مثال على ستايل ", "Example of ") + (EN ? s.en : s.ar))}" loading="lazy" decoding="async">
+              ${spots.map(spotHtml).join("")}
+            </div>
+            <figcaption>${p ? `<a href="#/work/${p.id}">${T("من أعمالنا", "From our work")}: ${esc(pname(p))}</a>` : T("صورة توضيحية مولّدة بالذكاء الاصطناعي", "Illustrative AI-generated image")}${spots.length ? ` · <span class="spot-hint">${T(`${num(spots.length)} عناصر تفاعلية`, `${spots.length} interactive pieces`)}</span>` : ""}</figcaption>
+          </figure>
+          <div class="style-copy">
+            <p class="style-no" dir="ltr">${pad(i + 1)} / ${pad(SG.length)}</p>
+            <h2>${esc(EN ? s.en : s.ar)}</h2>
+            <p class="style-tag">${esc(L(s, "tag"))}</p>
+            <p class="style-about">${esc(L(s, "about"))}</p>
+            <h3>${T("كيف تعرفه؟", "How to spot it")}</h3>
+            <ul class="style-signs">${L(s, "signs").map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+            <h3>${T("ألوانه", "Its colours")}</h3>
+            <div class="style-palette">${s.palette.map((c) => `<span style="background:${c}" title="${c}"></span>`).join("")}</div>
+            <p class="style-suits"><b>${T("يناسب:", "Suits:")}</b> ${esc(L(s, "suits"))}</p>
+            <a class="btn btn-line" href="#/start">${T("أريد هذا الستايل", "I want this style")}</a>
+          </div>
+        </article>`;
+      }).join("");
+      $("#tips-index").innerHTML = TIPS.map((t) => `<a class="chip" href="#/tips?s=${t.id}" data-go="tp-${t.id}">${esc(EN ? t.en : t.ar)}</a>`).join("");
+      let k = 0;
+      $("#tips-list").innerHTML = TIPS.map((t) => `<section class="tip-space" id="tp-${t.id}">
+          <h2>${esc(EN ? t.en : t.ar)}</h2>
+          <div class="tip-grid">${t.tips.map((tip) => {
+            const p = P.find((x) => x.id === tip.img[0]); k++;
+            const [h, d] = EN ? tip.en : tip.ar;
+            return `<article class="tip">
+              <a class="tip-pic" href="#/work/${p.id}"><img src="${p.images[tip.img[1]]}" alt="${esc(h)}" loading="lazy" decoding="async"><small>${esc(pname(p))}</small></a>
+              <div class="tip-body"><span class="tip-no" dir="ltr">${pad(k)}</span><h3>${esc(h)}</h3><p>${esc(d)}</p></div>
+            </article>`;
+          }).join("")}</div>
+        </section>`).join("");
+
+      // index chips scroll to the section instead of changing the route
+      $$(".guide-index .chip").forEach((c) => c.addEventListener("click", (e) => {
+        e.preventDefault();
+        const el = document.getElementById(c.dataset.go);
+        if (!el) return;
+        const y = el.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 72) - 80;
+        scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
+        history.replaceState(null, "", c.getAttribute("href"));
+      }));
+
+      // hotspots: hover on desktop, tap on touch; one open at a time
+      const closeAll = (except) => $$(".spot.is-open").forEach((b) => { if (b !== except) { b.classList.remove("is-open"); b.setAttribute("aria-expanded", "false"); } });
+      $$(".spot").forEach((b) => {
+        const place = () => {
+          const pic = b.parentElement.getBoundingClientRect(), r = b.getBoundingClientRect();
+          b.classList.toggle("flip-x", r.left - pic.left > pic.width * .55);
+          b.classList.toggle("flip-y", r.top - pic.top > pic.height * .55);
+        };
+        b.addEventListener("mouseenter", place);
+        b.addEventListener("focus", place);
+        b.addEventListener("click", (e) => {
+          e.stopPropagation(); place();
+          const open = !b.classList.contains("is-open");
+          closeAll(b); b.classList.toggle("is-open", open); b.setAttribute("aria-expanded", open);
+        });
+      });
+      document.addEventListener("click", () => closeAll());
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
+
+      // highlight the chip of the section in view
+      const io2 = new IntersectionObserver((ents) => ents.forEach((en) => {
+        if (!en.isIntersecting) return;
+        $$(`.guide-index .chip`).forEach((c) => c.classList.toggle("is-on", c.dataset.go === en.target.id));
+      }), { rootMargin: "-40% 0px -55% 0px" });
+      $$(".style-item, .tip-space").forEach((el) => io2.observe(el));
+    };
+    const open = (view, q) => {
+      build();
+      const id = q?.get("s");
+      if (id) setTimeout(() => $(`.guide-index .chip[data-go="${view === "styles" ? "st" : "tp"}-${id}"]`)?.click(), 350);
+    };
+    return { open };
+  })();
+
   /* ---------------- router + curtain transition ---------------- */
   const S = " — O.G Design Studio";
   const TITLES = {
     home: T("O.G Design Studio — تصميم داخلي وخارجي وإظهار معماري", "O.G Design Studio — Interior, exterior & architectural visualization"),
     work: T("أعمالنا", "Our work") + S, site: T("الإشراف الميداني", "Site supervision") + S, about: T("من نحن", "About us") + S,
-    start: T("ابدأ مشروعك", "Start your project") + S, consult: T("استشارة مدفوعة", "Paid consultation") + S, thanks: T("شكرًا", "Thank you") + S
+    start: T("ابدأ مشروعك", "Start your project") + S, consult: T("استشارة مدفوعة", "Paid consultation") + S, styles: T("المدارس التصميمية", "Design styles") + S, tips: T("نصائح تصميمية لكل مساحة", "Design tips by space") + S, thanks: T("شكرًا", "Thank you") + S
   };
   let current = null, busy = false, first = true;
   const parse = () => {
@@ -340,7 +440,7 @@
     const q = new URLSearchParams(query || "");
     if (!parts.length) return { view: "home" };
     if (parts[0] === "work" && parts[1]) return { view: "project", id: +parts[1] };
-    if (["work", "site", "about", "start", "consult", "thanks"].includes(parts[0])) return { view: parts[0], q };
+    if (["work", "site", "about", "start", "consult", "thanks", "styles", "tips"].includes(parts[0])) return { view: parts[0], q };
     return { view: "home" };
   };
   const show = (r) => {
@@ -348,12 +448,13 @@
     $$(".view").forEach((v) => (v.hidden = v.dataset.view !== r.view));
     $$(".nav a, .mobile-nav a").forEach((a) => {
       const target = a.getAttribute("href").replace("#/", "") || "home";
-      const on = target === r.view || (r.view === "project" && target === "work");
+      const on = target === r.view || (r.view === "project" && target === "work") || (r.view === "tips" && target === "styles" && !a.closest(".mobile-nav"));
       on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
     });
     if (r.view !== "project") document.title = TITLES[r.view] || TITLES.home;
     if (r.view === "work") applyFilter(r.q?.get("f") || "all");
     if (r.view === "start") Wizard.mount();
+    if (r.view === "styles" || r.view === "tips") Guide.open(r.view, r.q);
     window.scrollTo(0, 0);
     current = r.view;
     if (!first) $("#main").focus({ preventScroll: true });
@@ -391,7 +492,7 @@
   function revealView(view) {
     if (!hasGsap() || !("IntersectionObserver" in window)) return;
     io?.disconnect();
-    const items = $$(`[data-view="${view}"] .block h2, [data-view="${view}"] .featured .card, [data-view="${view}"] .services li, [data-view="${view}"] .process li, [data-view="${view}"] .cta-band > *, [data-view="${view}"] .ceo-body > *, [data-view="${view}"] .space, [data-view="${view}"] .site-teaser-copy > *, [data-view="${view}"] .reels figure, [data-view="${view}"] .field-grid button`);
+    const items = $$(`[data-view="${view}"] .block h2, [data-view="${view}"] .featured .card, [data-view="${view}"] .services li, [data-view="${view}"] .process li, [data-view="${view}"] .cta-band > *, [data-view="${view}"] .ceo-body > *, [data-view="${view}"] .space, [data-view="${view}"] .site-teaser-copy > *, [data-view="${view}"] .reels figure, [data-view="${view}"] .field-grid button, [data-view="${view}"] .style-item, [data-view="${view}"] .tip`);
     gsap.set(items, { opacity: 0, y: 26 });
     io = new IntersectionObserver((entries) => {
       const vis = entries.filter((e) => e.isIntersecting).map((e) => e.target);

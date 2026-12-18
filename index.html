@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://image.pollinations.ai">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Zain:wght@400;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=14">
+<link rel="stylesheet" href="assets/css/style.css?v=16">
 </head>
 <body>
 <a class="skip" href="#main" data-en="Skip to content">تخطَّ إلى المحتوى</a>
@@ -46,6 +46,7 @@
     <span class="nav-pill" aria-hidden="true"></span>
     <a href="#/work" data-en="Our work">أعمالنا</a>
     <a href="#/site" data-en="Site supervision">الإشراف الميداني</a>
+    <a href="#/styles" data-en="Design guide">دليل التصميم</a>
     <a href="#/about" data-en="About us">من نحن</a>
     <a href="#/consult" data-en="Paid consultation">استشارة مدفوعة</a>
     <a class="nav-cta" href="#/start" data-en="Start your project">ابدأ مشروعك</a>
@@ -66,6 +67,8 @@
   <a href="#/" data-en="Home">الرئيسية</a>
   <a href="#/work" data-en="Our work">أعمالنا</a>
   <a href="#/site" data-en="Site supervision">الإشراف الميداني</a>
+  <a href="#/styles" data-en="Design styles">المدارس التصميمية</a>
+  <a href="#/tips" data-en="Design tips">نصائح تصميمية</a>
   <a href="#/about" data-en="About us">من نحن</a>
   <a href="#/consult" data-en="Paid consultation">استشارة مدفوعة</a>
   <a href="#/start" data-en="Start your project">ابدأ مشروعك</a>
@@ -142,6 +145,22 @@
       <a class="link" href="#/work" data-en-html="All projects (<span data-count></span>)">كل المشاريع (<span data-count></span>)</a>
     </div>
     <div class="featured" id="featured"></div>
+  </section>
+
+  <section class="block guide-teaser">
+    <div class="block-head">
+      <h2 data-en="Design guide">دليل التصميم</h2>
+    </div>
+    <div class="guide-cards">
+      <a class="guide-card" href="#/styles">
+        <img src="assets/styles-guide/japandi.webp" alt="" loading="lazy" decoding="async" width="1536" height="1024">
+        <span><strong data-en="Design styles, simply">المدارس التصميمية ببساطة</strong><small data-en="15 styles explained in plain words, with interactive pictures">15 ستايل مشروحة بكلمات بسيطة وصور تفاعلية</small></span>
+      </a>
+      <a class="guide-card" href="#/tips">
+        <img src="assets/work/30/13.webp" alt="" loading="lazy" decoding="async" width="1500" height="2000">
+        <span><strong data-en="Design tips for every space">نصائح تصميمية لكل مساحة</strong><small data-en="From the kitchen to the clinic, shown in our real projects">من المطبخ إلى العيادة، موضّحة بمشاريعنا الحقيقية</small></span>
+      </a>
+    </div>
   </section>
 
   <section class="block block-stone">
@@ -234,6 +253,38 @@
 <!-- ============ PROJECT ============ -->
 <section class="view" data-view="project" hidden>
   <div class="project" id="project"></div>
+</section>
+
+<!-- ============ STYLES GUIDE ============ -->
+<section class="view" data-view="styles" hidden>
+  <div class="page-head guide-head">
+    <p class="eyebrow" data-en="Design guide">دليل التصميم</p>
+    <h1 data-en="Design styles, simply">المدارس التصميمية ببساطة</h1>
+    <p data-en="Not sure what to call the look you like? Here is each style explained in plain words: how to recognise it, its colours, and who it suits. Hover or tap the dots on each picture to discover its key pieces.">لا تعرف اسم الستايل الذي يعجبك؟ هنا نشرح كل مدرسة تصميمية بكلمات بسيطة: كيف تعرفها، ما ألوانها، ولمن تناسب. مرّر المؤشر أو اضغط على النقاط داخل كل صورة لتتعرف على أهم قطعها.</p>
+  </div>
+  <nav class="filters guide-index" id="style-index" aria-label="فهرس الستايلات" data-en-aria="Styles index"></nav>
+  <div class="styles-list" id="styles-list"></div>
+  <div class="guide-end">
+    <h2 data-en="Found your style?">وجدت الستايل الذي يشبهك؟</h2>
+    <p data-en="Tell us about your space and we will design it in the style you love.">أخبرنا عن مساحتك وسنصمّمها بالستايل الذي تحبه.</p>
+    <div class="guide-end-btns"><a class="btn btn-solid" href="#/start" data-en="Start your project">ابدأ مشروعك</a><a class="btn btn-line" href="#/tips" data-en="Design tips by space">نصائح حسب المساحة</a></div>
+  </div>
+</section>
+
+<!-- ============ SPACE TIPS ============ -->
+<section class="view" data-view="tips" hidden>
+  <div class="page-head guide-head">
+    <p class="eyebrow" data-en="Design guide">دليل التصميم</p>
+    <h1 data-en="Design tips for every space">نصائح تصميمية لكل مساحة</h1>
+    <p data-en="Practical tips we apply in our projects, room by room, each one shown in a real scene from our work.">نصائح عملية نطبّقها في مشاريعنا، مساحة بعد مساحة، وكل نصيحة موضّحة بلقطة حقيقية من أعمالنا.</p>
+  </div>
+  <nav class="filters guide-index" id="tips-index" aria-label="المساحات" data-en-aria="Spaces"></nav>
+  <div class="tips-list" id="tips-list"></div>
+  <div class="guide-end">
+    <h2 data-en="Want these ideas in your home?">تريد هذه الأفكار في مساحتك؟</h2>
+    <p data-en="Book a consultation or start your project and we will apply them to your plan.">احجز استشارة أو ابدأ مشروعك وسنطبّقها على مخططك.</p>
+    <div class="guide-end-btns"><a class="btn btn-solid" href="#/start" data-en="Start your project">ابدأ مشروعك</a><a class="btn btn-line" href="#/styles" data-en="Design styles guide">دليل الستايلات</a></div>
+  </div>
 </section>
 
 <!-- ============ ABOUT ============ -->
@@ -393,11 +444,13 @@
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-<script src="assets/config.js?v=14" defer></script>
-<script src="assets/js/i18n.js?v=14" defer></script>
-<script src="assets/projects.js?v=14" defer></script>
-<script src="assets/js/brief-data.js?v=14" defer></script>
-<script src="assets/js/live.js?v=14" defer></script>
-<script src="assets/js/app.js?v=14" defer></script>
+<script src="assets/config.js?v=16" defer></script>
+<script src="assets/js/i18n.js?v=16" defer></script>
+<script src="assets/projects.js?v=16" defer></script>
+<script src="assets/js/brief-data.js?v=16" defer></script>
+<script src="assets/js/styles-guide.js?v=16" defer></script>
+<script src="assets/js/style-spots.js?v=16" defer></script>
+<script src="assets/js/live.js?v=16" defer></script>
+<script src="assets/js/app.js?v=16" defer></script>
 </body>
 </html>
