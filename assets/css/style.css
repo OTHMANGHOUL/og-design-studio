@@ -840,3 +840,5 @@ html.chat-open .wa-float { opacity: 0; pointer-events: none; }
 .chat-preview + .chat-form { border-top: 0; }
 .chat-img { display: block; max-width: 100%; max-height: 220px; border-radius: 10px; margin-bottom: 6px; }
 .chat-img-tag { display: block; font-size: 13px; opacity: .75; margin-bottom: 4px; }
+.chat-gen { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
+.chat-gen:hover { color: var(--ink); background: var(--stone); }
