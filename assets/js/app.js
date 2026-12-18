@@ -207,12 +207,15 @@
         const x = Math.max(0, Math.floor((r.left - hr.left) * k)), y = Math.max(0, Math.floor((r.top - hr.top) * k));
         const w = Math.max(1, Math.min(W - x, Math.ceil(r.width * k))), h = Math.max(1, Math.min(H - y, Math.ceil(r.height * k)));
         let d; try { d = ctx.getImageData(x, y, w, h).data; } catch { return 0; }
-        let sum = 0; for (let n = 0; n < d.length; n += 4) sum += (0.2126 * d[n] + 0.7152 * d[n + 1] + 0.0722 * d[n + 2]) / 255;
-        return sum / (d.length / 4);
+        const v = []; for (let n = 0; n < d.length; n += 4) v.push((0.2126 * d[n] + 0.7152 * d[n + 1] + 0.0722 * d[n + 2]) / 255);
+        v.sort((a, b) => a - b);
+        return { mean: v.reduce((a, b) => a + b, 0) / v.length, low: v[Math.floor(v.length * .15)] };
       };
-      const title = $(".hero-title", heroEl).getBoundingClientRect();
-      heroEl.classList.toggle("is-light", lum(title) > .5);
-      document.documentElement.classList.toggle("hdr-light", lum({ left: hr.left, top: hr.top, width: hr.width, height: 90 }) > .52);
+      // dark text only when the whole area behind the copy is light; busy or mixed images keep white text
+      const c = lum($(".hero-copy", heroEl).getBoundingClientRect());
+      heroEl.classList.toggle("is-light", c.mean > .55 && c.low > .42);
+      const h = lum({ left: hr.left, top: hr.top, width: hr.width, height: 90 });
+      document.documentElement.classList.toggle("hdr-light", h.mean > .58 && h.low > .42);
     };
     addEventListener("resize", () => tone(cur));
 

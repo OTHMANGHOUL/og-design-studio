@@ -766,12 +766,9 @@ html, body { overflow-x: clip; }
 .hero { transition: color .6s ease; }
 .hero-sub, .hero-meta, .hero .btn { transition: color .6s ease, background-color .6s ease, border-color .6s ease; }
 .hero-media::after, .hero-media::before { transition: opacity .6s ease; }
-.hero-media .tone-light { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .6s ease;
-  background: linear-gradient(to top, rgba(255,255,255,.82) 0%, rgba(255,255,255,.4) 48%, rgba(255,255,255,.08) 100%); }
 .hero.is-light { color: #111; }
 .hero.is-light .hero-media::after, html.hdr-light .hero-media::before { opacity: 0; }
-.hero.is-light .hero-media .tone-light { opacity: 1; }
-.hero.is-light .hero-sub { color: rgba(0,0,0,.78); }
+.hero.is-light .hero-sub { color: rgba(0,0,0,.82); text-shadow: 0 1px 14px rgba(255,255,255,.45); }
 .hero.is-light .hero-meta { color: #111; }
 .hero.is-light .hero-bars button::before { background: rgba(0,0,0,.22); }
 .hero.is-light .hero-bars b { background: #111; }
