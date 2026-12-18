@@ -10,14 +10,14 @@
   --gutter: clamp(20px, 5vw, 72px);
   --ease-out: cubic-bezier(.2, .7, .1, 1);
   --header-h: 76px;
-  --field: var(--field); --field-hover: var(--field-hover); --rule: var(--rule); --ink-hover: var(--ink-hover);
+  --field: #bdbdb8; --field-hover: #8a8a86; --rule: #cfcfcb; --ink-hover: #2b2b2b; --field-bg: #fafaf8; --ph: #8a8a86;
   --glass: rgba(255,255,255,.92); --glass2: rgba(255,255,255,.86);
-  --inv-bg: #000000; --inv-fg: #ffffff; --err: var(--err); --ring: var(--ring);
+  --inv-bg: #000000; --inv-fg: #ffffff; --err: #b00020; --ring: rgba(0,0,0,.12);
   color-scheme: light;
 }
 [data-theme="dark"] {
   --ink: #f2f2ef; --paper: #0b0b0b; --stone: #161616; --muted: #a6a6a2; --line: #2a2a2a;
-  --field: #3a3a3a; --field-hover: #6a6a6a; --rule: #333333; --ink-hover: #d6d6d2;
+  --field: #4a4a48; --field-hover: #7a7a76; --rule: #333333; --ink-hover: #d6d6d2; --field-bg: #151515; --ph: #8d8d89;
   --glass: rgba(11,11,11,.88); --glass2: rgba(11,11,11,.82);
   --inv-bg: #161616; --inv-fg: #ffffff; --err: #ff7a8a; --ring: rgba(255,255,255,.18);
   color-scheme: dark;
@@ -245,13 +245,17 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 .field > label, .legend { display: block; font-weight: 600; margin-bottom: 8px; }
 .opt { color: var(--muted); font-weight: 400; }
 input[type=text], input[type=tel], input[type=email], input[type=number], input[type=url], input[type=datetime-local], input:not([type]), select, textarea {
-  width: 100%; min-height: 52px; padding: 12px 16px; border: 1.5px solid var(--field); border-radius: 12px; background: var(--paper);
+  width: 100%; min-height: 52px; padding: 12px 16px; border: 1.5px solid var(--field); border-radius: 12px; background: var(--field-bg); color: var(--ink);
   transition: border-color .2s;
 }
 textarea { resize: vertical; line-height: 1.6; }
 input:hover, select:hover, textarea:hover { border-color: var(--field-hover); }
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px var(--ring); }
-select { background-color: var(--paper); color: var(--ink); }
+select { background-color: var(--field-bg); color: var(--ink); }
+select option { background: var(--paper); color: var(--ink); }
+::placeholder { color: var(--ph); opacity: 1; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { background: var(--paper); }
+input:-webkit-autofill, textarea:-webkit-autofill, select:-webkit-autofill { -webkit-text-fill-color: var(--ink); -webkit-box-shadow: 0 0 0 1000px var(--field-bg) inset; caret-color: var(--ink); }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
 .err { color: var(--err); font-size: 14px; margin: 6px 0 0; }
