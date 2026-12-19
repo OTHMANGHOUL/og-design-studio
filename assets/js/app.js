@@ -39,6 +39,7 @@
   $$("[data-wa-num]").forEach((e) => (e.textContent = C.whatsappDisplay));
   $$("[data-mail]").forEach((a) => (a.href = "mailto:" + C.email));
   $$("[data-mail-text]").forEach((el) => (el.textContent = C.email));
+  $("#app-share-wa") && ($("#app-share-wa").href = `https://wa.me/?text=${encodeURIComponent(T("حمّل تطبيق O.G Design Studio على هاتفك: ", "Get the O.G Design Studio app on your phone: ") + "https://othmanghoul.github.io/og-design-studio/" + (EN ? "?lang=en" : "") + "#/app")}`);
 
   const ICONS = {
     instagram: '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/>',
@@ -565,7 +566,7 @@
   const TITLES = {
     home: T("O.G Design Studio — تصميم داخلي وواجهات وحدائق من فلسطين", "O.G Design Studio — Interior, facade & landscape design from Palestine"),
     work: T("أعمالنا", "Our work") + S, site: T("الإشراف الميداني", "Site supervision") + S, about: T("من نحن", "About us") + S,
-    start: T("ابدأ مشروعك", "Start your project") + S, consult: T("استشارة مدفوعة", "Paid consultation") + S, styles: T("المدارس التصميمية", "Design styles") + S, tips: T("نصائح تصميمية لكل مساحة", "Design tips by space") + S, thanks: T("شكرًا", "Thank you") + S, account: T("حسابي", "My account") + S, services: T("خدماتنا", "Services") + S, contact: T("تواصل معنا", "Contact us") + S, privacy: T("الخصوصية", "Privacy") + S
+    start: T("ابدأ مشروعك", "Start your project") + S, consult: T("استشارة مدفوعة", "Paid consultation") + S, styles: T("المدارس التصميمية", "Design styles") + S, tips: T("نصائح تصميمية لكل مساحة", "Design tips by space") + S, thanks: T("شكرًا", "Thank you") + S, account: T("حسابي", "My account") + S, services: T("خدماتنا", "Services") + S, app: T("حمّل التطبيق", "Get the app") + S, contact: T("تواصل معنا", "Contact us") + S, privacy: T("الخصوصية", "Privacy") + S
   };
   let current = null, busy = false, first = true;
   const parse = () => {
@@ -575,7 +576,7 @@
     const q = new URLSearchParams(query || "");
     if (!parts.length) return { view: "home" };
     if (parts[0] === "work" && parts[1]) return { view: "project", id: +parts[1] };
-    if (["work", "site", "about", "start", "consult", "thanks", "styles", "tips", "account", "services", "contact", "privacy"].includes(parts[0])) return { view: parts[0], q };
+    if (["work", "site", "about", "start", "consult", "thanks", "styles", "tips", "account", "services", "contact", "privacy", "app"].includes(parts[0])) return { view: parts[0], q };
     if (["commercial", "exterior", "landscape"].includes(parts[0])) return { view: "spaces", kind: parts[0], q };
     return { view: "home" };
   };

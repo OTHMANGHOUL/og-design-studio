@@ -45,7 +45,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://image.pollinations.ai">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Zain:wght@400;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=28">
+<link rel="stylesheet" href="assets/css/style.css?v=29">
 </head>
 <body>
 <a class="skip" href="#main" data-en="Skip to content">تخطَّ إلى المحتوى</a>
@@ -103,6 +103,7 @@
     <a href="#/about" data-en="The studio">الاستوديو</a>
     <a href="#/contact" data-en="Contact">تواصل معنا</a>
     <a href="#/account" data-en="My account (clients)">حسابي (للعملاء)</a>
+    <a href="#/app" data-en="Get the app">حمّل التطبيق</a>
   </div>
   <div class="mn-group">
     <p class="mn-label" data-en="Design guide">دليل التصميم</p>
@@ -296,6 +297,7 @@
       <a class="choice" href="#/consult"><strong data-en="I need a specialist consultation">أحتاج استشارة متخصصة</strong><span data-en="One hour on Zoom to solve a problem or lock the direction.">ساعة عبر Zoom لحل مشكلة أو تثبيت الاتجاه.</span></a>
       <a class="choice" href="#/contact"><strong data-en="I want to work with the studio">أريد التعاون مع الاستوديو</strong><span data-en="Developers, offices and suppliers.">مطورون عقاريون ومكاتب هندسية وموردون.</span></a>
     </div>
+    <p class="app-line"><a class="link" href="#/app" data-en="Get the free O.G Design app on your phone →">حمّل تطبيق O.G Design المجاني على هاتفك ←</a></p>
   </section>
 
   <section class="cta-band">
@@ -693,6 +695,7 @@
         <h2 data-en="Already a client?">عميل لدينا؟</h2>
         <p data-en="Follow your project’s progress, stages and files from your account.">تابع تقدم مشروعك ومراحله وملفاته من حسابك.</p>
         <a class="btn btn-line" href="#/account" data-en="My account">حسابي</a>
+        <p style="margin-top:14px"><a class="link" href="#/app" data-en="Get the free app">حمّل التطبيق المجاني</a></p>
       </div>
     </div>
   </section>
@@ -716,6 +719,56 @@
     <h2 data-en="Deleting your data">حذف بياناتك</h2>
     <p data-en="You can ask us at any time on WhatsApp or by email to delete your request, photos and drawings.">يمكنك في أي وقت أن تطلب منا على واتساب أو بالبريد حذف طلبك وصورك ومخططاتك.</p>
     <p><a class="link" data-wa href="#" target="_blank" rel="noopener" data-en="Message us on WhatsApp">راسلنا على واتساب</a></p>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<section class="view" data-view="app" hidden>
+  <div class="page-head">
+    <h1 data-en="The O.G Design app">تطبيق O.G Design</h1>
+    <p data-en="Free, on iPhone and Android, without an app store. Follow your project, start a new one and browse our work in one tap.">مجاني، على الآيفون والأندرويد، بدون متجر. تابع مشروعك، ابدأ مشروعًا جديدًا، وتصفّح أعمالنا بلمسة.</p>
+  </div>
+  <div class="app-page">
+    <div class="app-main">
+      <div class="app-install" data-install hidden>
+        <h2 data-en="Install it now">ثبّته الآن</h2>
+        <button class="btn btn-solid install-btn" type="button" hidden data-en="Install the app">ثبّت التطبيق</button>
+        <p class="install-how" hidden></p>
+      </div>
+      <p class="app-installed" data-installed hidden data-en="The app is already installed on this device. ✓">التطبيق مثبّت على هذا الجهاز. ✓</p>
+      <div class="app-steps">
+        <div>
+          <h3 data-en="iPhone">الآيفون</h3>
+          <ol>
+            <li data-en-html="Open this page in <b>Safari</b>.">افتح هذه الصفحة في <b>Safari</b>.</li>
+            <li data-en-html="Tap the <b>Share</b> button ⬆︎ at the bottom of the screen.">اضغط زر <b>المشاركة</b> ⬆︎ أسفل الشاشة.</li>
+            <li data-en-html="Choose <b>Add to Home Screen</b>, then <b>Add</b>.">اختر <b>إضافة إلى الشاشة الرئيسية</b>، ثم <b>إضافة</b>.</li>
+          </ol>
+        </div>
+        <div>
+          <h3 data-en="Android">الأندرويد</h3>
+          <ol>
+            <li data-en-html="Open this page in <b>Chrome</b>.">افتح هذه الصفحة في <b>Chrome</b>.</li>
+            <li data-en-html="Tap <b>Install the app</b> above, or the ⋮ menu.">اضغط <b>ثبّت التطبيق</b> في الأعلى، أو القائمة ⋮.</li>
+            <li data-en-html="Choose <b>Install app</b> or <b>Add to Home screen</b>.">اختر <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>.</li>
+          </ol>
+        </div>
+      </div>
+      <ul class="app-feats">
+        <li><strong data-en="Follow your project">تابع مشروعك</strong><span data-en="Stages, progress and updates from our team, after signing in with your email.">المراحل ونسبة الإنجاز وتحديثات فريقنا، بعد الدخول ببريدك.</span></li>
+        <li><strong data-en="Start a project">ابدأ مشروعك</strong><span data-en="Send your request in a minute, from anywhere.">أرسل طلبك خلال دقيقة، من أي مكان.</span></li>
+        <li><strong data-en="Our work and services">أعمالنا وخدماتنا</strong><span data-en="Projects, packages and the design guide, always at hand.">المشاريع والباقات ودليل التصميم، دائمًا معك.</span></li>
+        <li><strong data-en="Light and fast">خفيف وسريع</strong><span data-en="Takes almost no space and opens fast, even on a weak connection.">لا يأخذ مساحة تُذكر، ويفتح بسرعة حتى مع إنترنت ضعيف.</span></li>
+      </ul>
+    </div>
+    <aside class="app-qr">
+      <img src="assets/app/qr-app.svg" alt="رمز QR لتحميل تطبيق O.G Design" data-en-alt="QR code to get the O.G Design app" width="296" height="296">
+      <p data-en="On a computer? Scan the code with your phone’s camera.">على الكمبيوتر؟ امسح الرمز بكاميرا هاتفك.</p>
+      <div class="app-share">
+        <a class="btn btn-line" id="app-share-wa" href="#" target="_blank" rel="noopener" data-en="Send the link on WhatsApp">أرسل الرابط على واتساب</a>
+        <a class="link" href="assets/app/qr-app.png" download="OG-Design-app-QR.png" data-en="Download the QR image">حمّل صورة الرمز</a>
+      </div>
+    </aside>
   </div>
 </section>
 
@@ -747,6 +800,7 @@
         <p data-en="Install O.G Design on your home screen and open your account in one tap, on iPhone and Android.">ثبّت O.G Design على شاشتك الرئيسية وافتح حسابك بلمسة، على الآيفون والأندرويد.</p>
         <button class="btn btn-invert install-btn" type="button" hidden data-en="Install the app">ثبّت التطبيق</button>
         <p class="install-how" hidden></p>
+        <p><a class="link" href="#/app" data-en="Step-by-step guide and QR code">الشرح بالخطوات ورمز QR</a></p>
       </div>
     </div>
     <div class="consult-form acc-panel" id="acc-root" aria-live="polite"></div>
@@ -781,6 +835,7 @@
       <p><a href="#/consult" data-en="Paid consultation">استشارة مدفوعة</a></p>
       <p><a href="#/contact" data-en="Contact">تواصل معنا</a></p>
       <p><a href="#/account" data-en="My account">حسابي</a></p>
+      <p><a href="#/app" data-en="Get the app">حمّل التطبيق</a></p>
       <p><a href="#/privacy" data-en="Privacy">الخصوصية</a></p>
     </div>
     <div>
@@ -807,18 +862,18 @@
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-<script src="assets/config.js?v=28" defer></script>
-<script src="assets/js/i18n.js?v=28" defer></script>
-<script src="assets/projects.js?v=28" defer></script>
-<script src="assets/js/brief-data.js?v=28" defer></script>
-<script src="assets/js/styles-guide.js?v=28" defer></script>
-<script src="assets/js/style-spots.js?v=28" defer></script>
-<script src="assets/js/commercial-guide.js?v=28" defer></script>
-<script src="assets/js/outdoor-guide.js?v=28" defer></script>
-<script src="assets/js/space-spots.js?v=28" defer></script>
-<script src="assets/js/live.js?v=28" defer></script>
-<script src="assets/js/app.js?v=28" defer></script>
-<script src="assets/js/chat.js?v=28" defer></script>
-<script src="assets/js/account.js?v=28" defer></script>
+<script src="assets/config.js?v=29" defer></script>
+<script src="assets/js/i18n.js?v=29" defer></script>
+<script src="assets/projects.js?v=29" defer></script>
+<script src="assets/js/brief-data.js?v=29" defer></script>
+<script src="assets/js/styles-guide.js?v=29" defer></script>
+<script src="assets/js/style-spots.js?v=29" defer></script>
+<script src="assets/js/commercial-guide.js?v=29" defer></script>
+<script src="assets/js/outdoor-guide.js?v=29" defer></script>
+<script src="assets/js/space-spots.js?v=29" defer></script>
+<script src="assets/js/live.js?v=29" defer></script>
+<script src="assets/js/app.js?v=29" defer></script>
+<script src="assets/js/chat.js?v=29" defer></script>
+<script src="assets/js/account.js?v=29" defer></script>
 </body>
 </html>

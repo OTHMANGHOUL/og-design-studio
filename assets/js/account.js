@@ -136,12 +136,15 @@
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; paintInstall(); });
   window.addEventListener("appinstalled", () => { deferred = null; paintInstall(); });
   function paintInstall() {
+    document.querySelectorAll("[data-installed]").forEach((el) => (el.hidden = !standalone()));
+    const touch = window.matchMedia("(pointer: coarse)").matches || /android/i.test(navigator.userAgent);
     document.querySelectorAll("[data-install]").forEach((box) => {
       if (standalone()) { box.hidden = true; return; }
       box.hidden = false;
       const btn = box.querySelector(".install-btn"), how = box.querySelector(".install-how");
       if (deferred) { btn.hidden = false; how.hidden = true; }
       else if (isIOS()) { btn.hidden = true; how.hidden = false; how.innerHTML = T("على الآيفون: افتح الموقع في Safari، اضغط زر المشاركة <b>⬆︎</b> ثم «إضافة إلى الشاشة الرئيسية».", "On iPhone: open the site in Safari, tap Share <b>⬆︎</b>, then “Add to Home Screen”."); }
+      else if (!touch) { btn.hidden = true; how.hidden = false; how.innerHTML = T("التطبيق للهاتف: امسح رمز QR بكاميرا هاتفك، أو افتح هذا الرابط على الهاتف.", "The app is for your phone: scan the QR code with your phone camera, or open this link on your phone."); }
       else { btn.hidden = true; how.hidden = false; how.innerHTML = T("على أندرويد: افتح الموقع في Chrome، ثم من القائمة ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».", "On Android: open the site in Chrome, then from the ⋮ menu choose “Install app” or “Add to Home screen”."); }
     });
   }
