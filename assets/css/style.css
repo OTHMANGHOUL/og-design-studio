@@ -842,3 +842,58 @@ html.chat-open .wa-float { opacity: 0; pointer-events: none; }
 .chat-img-tag { display: block; font-size: 13px; opacity: .75; margin-bottom: 4px; }
 .chat-gen { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
 .chat-gen:hover { color: var(--ink); background: var(--stone); }
+
+/* ---------- client account + app install ---------- */
+.acc-link { text-decoration: none; }
+.acc-link[aria-current="page"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.acc-panel { max-width: 720px; }
+.acc-panel h2 { font-size: 44px; margin-bottom: 14px; }
+.acc-lead { color: var(--muted); margin-bottom: 26px; max-width: 52ch; }
+.acc-code { font-size: 28px; letter-spacing: .5em; text-align: center; font-weight: 600; }
+.acc-alt { margin-top: 18px; }
+.acc-alt .link { background: none; border: 0; padding: 0; color: inherit; cursor: pointer; font: inherit; font-weight: 600; }
+.acc-loading { display: flex; align-items: center; gap: 14px; color: var(--muted); min-height: 200px; }
+.acc-spin { width: 22px; height: 22px; border: 2px solid var(--line); border-top-color: var(--ink); border-radius: 50%; animation: acc-spin .8s linear infinite; }
+@keyframes acc-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .acc-spin { animation-duration: 2.4s; } }
+.acc-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+.acc-hello { font-family: var(--font-display); font-size: 40px; font-weight: 800; line-height: 1.1; margin: 0; }
+.acc-top .hint { margin: 4px 0 0; }
+.acc-actions { display: flex; gap: 10px; align-items: center; }
+.acc-actions .btn { min-height: 44px; padding: 0 20px; }
+.acc-card { border: 1.5px solid var(--line); border-radius: 20px; padding: clamp(20px, 3vw, 32px); margin-bottom: 22px; background: var(--paper); }
+.acc-card header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.acc-card h3 { font-size: 30px; }
+.acc-card h4 { font-family: var(--font-display); font-size: 22px; margin: 26px 0 12px; }
+.acc-progress { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+.acc-progress b { font-size: 22px; min-width: 3.2ch; text-align: end; }
+.acc-bar { flex: 1; height: 10px; background: var(--stone); border-radius: 999px; overflow: hidden; }
+.acc-bar span { display: block; height: 100%; background: var(--ink); border-radius: inherit; transition: width .9s var(--ease-out); }
+.acc-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 0 22px; }
+.acc-facts div { background: var(--stone); border-radius: 14px; padding: 14px 16px; }
+.acc-facts dt { color: var(--muted); font-size: 14px; }
+.acc-facts dd { margin: 2px 0 0; font-weight: 600; }
+.acc-steps { list-style: none; padding: 0; margin: 0 0 22px; display: grid; gap: 0; }
+.acc-steps li { position: relative; padding: 6px 30px 6px 0; color: var(--muted); font-size: 15px; }
+[dir="ltr"] .acc-steps li { padding: 6px 0 6px 30px; }
+.acc-steps li::before { content: ""; position: absolute; inset-inline-start: 4px; top: 13px; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--field); background: var(--paper); }
+.acc-steps li:not(:last-child)::after { content: ""; position: absolute; inset-inline-start: 9.5px; top: 26px; bottom: -8px; width: 1.5px; background: var(--line); }
+.acc-steps li.done { color: var(--ink); }
+.acc-steps li.done::before { background: var(--ink); border-color: var(--ink); }
+.acc-steps li.done::after { background: var(--ink); }
+.acc-steps li.now { color: var(--ink); font-weight: 700; }
+.acc-steps li.now::before { border: 4px solid var(--ink); width: 14px; height: 14px; inset-inline-start: 3px; top: 12px; }
+.acc-timeline { list-style: none; padding: 0; margin: 0; }
+.acc-timeline li { border-top: 1px solid var(--line); padding: 14px 0; }
+.acc-timeline time { color: var(--muted); font-size: 14px; }
+.acc-timeline p { margin: 4px 0 6px; }
+.acc-wa { margin-top: 8px; }
+.install-box { margin-top: 40px; padding: 26px; border: 1px solid rgba(255,255,255,.25); border-radius: 20px; }
+.install-box h2 { font-size: 30px; margin-bottom: 10px; }
+.install-box .install-how { margin: 6px 0 0; }
+@media (max-width: 1024px) {
+  .account { grid-template-columns: 1fr; }
+  .account .consult-intro { order: 2; }
+  .acc-facts { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) { .acc-link { display: none; } }

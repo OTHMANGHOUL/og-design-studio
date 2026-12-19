@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
   /* language + theme before first paint (no flash) */
   (function () {
@@ -22,12 +22,19 @@
 <meta property="og:description" content="نصمّم المساحة قبل أن تُبنى — تصميم داخلي وخارجي وإظهار معماري.">
 <meta property="og:image" content="assets/work/16/01.webp">
 <link rel="icon" href="assets/og_mono_black.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="O.G Design">
+<meta name="application-name" content="O.G Design">
 <link rel="preload" as="image" href="assets/work/30/01.webp" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://image.pollinations.ai">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Zain:wght@400;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=26">
+<link rel="stylesheet" href="assets/css/style.css?v=27">
 </head>
 <body>
 <a class="skip" href="#main" data-en="Skip to content">تخطَّ إلى المحتوى</a>
@@ -61,6 +68,9 @@
     <a class="nav-cta" href="#/start" data-en="Start your project">ابدأ مشروعك</a>
   </nav>
   <div class="tools">
+    <a class="tool-btn acc-link" href="#/account" aria-label="حسابي" data-en-aria="My account" title="حسابي">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></g></svg>
+    </a>
     <button class="tool-btn" type="button" id="lang-btn" lang="en" aria-label="Switch to English" data-en-aria="التبديل إلى العربية">EN</button>
     <button class="tool-btn" type="button" id="theme-btn" aria-label="تبديل الوضع الليلي والنهاري" data-en-aria="Toggle dark and light mode">
       <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
@@ -79,6 +89,7 @@
     <a href="#/work" data-en="Our work">أعمالنا</a>
     <a href="#/site" data-en="Site supervision">الإشراف الميداني</a>
     <a href="#/about" data-en="About us">من نحن</a>
+    <a href="#/account" data-en="My account (clients)">حسابي (للعملاء)</a>
   </div>
   <div class="mn-group">
     <p class="mn-label" data-en="Design guide">دليل التصميم</p>
@@ -460,6 +471,28 @@
   </div>
 </section>
 
+<!-- ============ ACCOUNT ============ -->
+<section class="view" data-view="account" hidden>
+  <div class="consult account">
+    <div class="consult-intro">
+      <h1 data-en-html="My account<br>follow your project">حسابي<br>تابع مشروعك</h1>
+      <p data-en="Sign in with the email you registered your project with to follow every stage: where we are now, the progress percentage, the next step and the latest updates and files.">سجّل دخولك بالبريد الذي سجّلت به مشروعك، وتابع كل مرحلة: أين وصلنا، نسبة الإنجاز، الخطوة القادمة، وآخر التحديثات والملفات.</p>
+      <ul class="plain">
+        <li data-en="No password: a one-time code reaches your email.">بدون كلمة سر: يصلك رمز لمرة واحدة على بريدك.</li>
+        <li data-en="You only see your own projects.">ترى مشاريعك أنت فقط.</li>
+        <li data-en="Our team updates the progress as the work moves.">يحدّث فريقنا التقدم أولًا بأول مع سير العمل.</li>
+      </ul>
+      <div class="install-box" data-install hidden>
+        <h2 data-en="Get the app on your phone">حمّل التطبيق على هاتفك</h2>
+        <p data-en="Install O.G Design on your home screen and open your account in one tap, on iPhone and Android.">ثبّت O.G Design على شاشتك الرئيسية وافتح حسابك بلمسة، على الآيفون والأندرويد.</p>
+        <button class="btn btn-invert install-btn" type="button" hidden data-en="Install the app">ثبّت التطبيق</button>
+        <p class="install-how" hidden></p>
+      </div>
+    </div>
+    <div class="consult-form acc-panel" id="acc-root" aria-live="polite"></div>
+  </div>
+</section>
+
 </main>
 
 <footer class="site-footer">
@@ -485,6 +518,7 @@
       <p><a href="#/about" data-en="About us">من نحن</a></p>
       <p><a href="#/start" data-en="Start your project">ابدأ مشروعك</a></p>
       <p><a href="#/consult" data-en="Paid consultation">استشارة مدفوعة</a></p>
+      <p><a href="#/account" data-en="My account">حسابي</a></p>
     </div>
     <div>
       <h2 data-en="Design guide">دليل التصميم</h2>
@@ -510,17 +544,18 @@
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-<script src="assets/config.js?v=26" defer></script>
-<script src="assets/js/i18n.js?v=26" defer></script>
-<script src="assets/projects.js?v=26" defer></script>
-<script src="assets/js/brief-data.js?v=26" defer></script>
-<script src="assets/js/styles-guide.js?v=26" defer></script>
-<script src="assets/js/style-spots.js?v=26" defer></script>
-<script src="assets/js/commercial-guide.js?v=26" defer></script>
-<script src="assets/js/outdoor-guide.js?v=26" defer></script>
-<script src="assets/js/space-spots.js?v=26" defer></script>
-<script src="assets/js/live.js?v=26" defer></script>
-<script src="assets/js/app.js?v=26" defer></script>
-<script src="assets/js/chat.js?v=26" defer></script>
+<script src="assets/config.js?v=27" defer></script>
+<script src="assets/js/i18n.js?v=27" defer></script>
+<script src="assets/projects.js?v=27" defer></script>
+<script src="assets/js/brief-data.js?v=27" defer></script>
+<script src="assets/js/styles-guide.js?v=27" defer></script>
+<script src="assets/js/style-spots.js?v=27" defer></script>
+<script src="assets/js/commercial-guide.js?v=27" defer></script>
+<script src="assets/js/outdoor-guide.js?v=27" defer></script>
+<script src="assets/js/space-spots.js?v=27" defer></script>
+<script src="assets/js/live.js?v=27" defer></script>
+<script src="assets/js/app.js?v=27" defer></script>
+<script src="assets/js/chat.js?v=27" defer></script>
+<script src="assets/js/account.js?v=27" defer></script>
 </body>
 </html>

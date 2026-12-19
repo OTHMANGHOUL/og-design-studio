@@ -538,7 +538,7 @@
   const TITLES = {
     home: T("O.G Design Studio — تصميم داخلي وخارجي وإظهار معماري", "O.G Design Studio — Interior, exterior & architectural visualization"),
     work: T("أعمالنا", "Our work") + S, site: T("الإشراف الميداني", "Site supervision") + S, about: T("من نحن", "About us") + S,
-    start: T("ابدأ مشروعك", "Start your project") + S, consult: T("استشارة مدفوعة", "Paid consultation") + S, styles: T("المدارس التصميمية", "Design styles") + S, tips: T("نصائح تصميمية لكل مساحة", "Design tips by space") + S, thanks: T("شكرًا", "Thank you") + S
+    start: T("ابدأ مشروعك", "Start your project") + S, consult: T("استشارة مدفوعة", "Paid consultation") + S, styles: T("المدارس التصميمية", "Design styles") + S, tips: T("نصائح تصميمية لكل مساحة", "Design tips by space") + S, thanks: T("شكرًا", "Thank you") + S, account: T("حسابي", "My account") + S
   };
   let current = null, busy = false, first = true;
   const parse = () => {
@@ -548,7 +548,7 @@
     const q = new URLSearchParams(query || "");
     if (!parts.length) return { view: "home" };
     if (parts[0] === "work" && parts[1]) return { view: "project", id: +parts[1] };
-    if (["work", "site", "about", "start", "consult", "thanks", "styles", "tips"].includes(parts[0])) return { view: parts[0], q };
+    if (["work", "site", "about", "start", "consult", "thanks", "styles", "tips", "account"].includes(parts[0])) return { view: parts[0], q };
     if (["commercial", "exterior", "landscape"].includes(parts[0])) return { view: "spaces", kind: parts[0], q };
     return { view: "home" };
   };
@@ -563,6 +563,7 @@
     if (r.view !== "project" && r.view !== "spaces") document.title = TITLES[r.view] || TITLES.home;
     if (r.view === "work") applyFilter(r.q?.get("f") || "all");
     if (r.view === "start") Wizard.mount();
+    if (r.view === "account") window.Account?.mount();
     if (r.view === "styles" || r.view === "tips") Guide.open(r.view, r.q);
     if (r.view === "spaces") SpaceGuide.open(r.kind, r.q);
     $$(".guide-switch a").forEach((a) => { const on = a.dataset.k === (r.kind || r.view); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
