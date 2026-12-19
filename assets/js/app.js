@@ -35,7 +35,7 @@
   $("#year").textContent = new Date().getFullYear();
   $$("[data-count]").forEach((e) => (e.textContent = new Intl.NumberFormat(LOCALE).format(P.length)));
   $$("[data-price]").forEach((e) => (e.textContent = C.consultPriceUSD));
-  $$("[data-wa]").forEach((a) => (a.href = waLink(T("مرحبًا O.G Design، أود الاستفسار عن مشروع.", "Hello O.G Design, I’d like to ask about a project."))));
+  $$("[data-wa]").forEach((a) => (a.href = waLink(a.dataset.waMsg ? T(a.dataset.waMsg, a.dataset.waMsgEn || a.dataset.waMsg) : T("مرحبًا O.G Design، أود الاستفسار عن مشروع.", "Hello O.G Design, I’d like to ask about a project."))));
   $$("[data-wa-num]").forEach((e) => (e.textContent = C.whatsappDisplay));
   $$("[data-mail]").forEach((a) => (a.href = "mailto:" + C.email));
   $$("[data-mail-text]").forEach((el) => (el.textContent = C.email));
@@ -100,27 +100,54 @@
 
   /* ---------------- project page + lightbox ---------------- */
   let lbList = [], lbIdx = 0, lbReturn = null;
+  const STATUS = {
+    built: T("مشروع منفذ", "Built"), construction: T("قيد التنفيذ", "Under construction"),
+    design: T("تصميم معتمد", "Approved design"), concept: T("دراسة تصميمية", "Design study")
+  };
+  const tx = (v) => (v && typeof v === "object" ? T(v.ar || "", v.en || v.ar || "") : v || "");
+  const GALLERY_FIRST = 12;
   const renderProject = (id) => {
     const i = P.findIndex((p) => p.id === id);
     if (i < 0) return false;
     const p = P[i], prev = P[(i - 1 + P.length) % P.length], next = P[(i + 1) % P.length];
     const other = EN ? p.ar : p.en;
+    const info = p.info || {};
+    const facts = [
+      [T("التصنيف", "Category"), CAT[p.cat]],
+      [T("الموقع", "Location"), tx(info.location)],
+      [T("المساحة", "Area"), info.area ? `${info.area} ${T("م²", "m²")}` : ""],
+      [T("السنة", "Year"), info.year || ""],
+      [T("الأسلوب", "Style"), tx(info.style)],
+      [T("نطاق العمل", "Scope"), tx(info.scope)],
+      [T("حالة المشروع", "Status"), STATUS[info.status] || ""],
+      [T("الخامات", "Materials"), tx(info.materials)]
+    ].filter(([, v]) => v);
+    const story = [[T("قصة المشروع", "The story"), tx(info.story)], [T("التحدي التصميمي", "The design challenge"), tx(info.challenge)], [T("الحل", "Our answer"), tx(info.solution)]].filter(([, v]) => v);
+    const imgs = p.images.map((src, k) => `<button type="button" data-k="${k}"${k >= GALLERY_FIRST ? " hidden" : ""} aria-label="${T("تكبير الصورة", "Enlarge image")} ${k + 1}"><img src="${src}" alt="${esc(pname(p))} – ${T("لقطة", "view")} ${k + 1}" width="1800" height="${Math.round(1800 * p.ratio)}" ${k ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></button>`).join("");
+    const similar = P.filter((x) => x.cat === p.cat && x.id !== p.id).slice(0, 3);
     $("#project").innerHTML = `
       <div class="project-head">
         <div><h1>${esc(pname(p))}</h1><p class="en" lang="${EN ? "ar" : "en"}" translate="no">${esc(other)}</p></div>
         <div class="project-meta">
           <span class="chip is-on" aria-hidden="true">${CAT[p.cat]}</span>
-          ${p.behance ? `<a class="btn btn-line" href="${p.behance}" target="_blank" rel="noopener">${T("المشروع كاملًا على Behance", "Full project on Behance")}</a>` : ""}
           <a class="btn btn-solid" href="#/start">${T("صمّم مشروعًا مشابهًا", "Design something similar")}</a>
         </div>
       </div>
-      <div class="gallery">${p.images.map((src, k) => `<button type="button" data-k="${k}" aria-label="${T("تكبير الصورة", "Enlarge image")} ${k + 1}"><img src="${src}" alt="${esc(pname(p))} – ${T("لقطة", "view")} ${k + 1}" width="1800" height="${Math.round(1800 * p.ratio)}" ${k ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></button>`).join("")}</div>
+      ${facts.length > 1 || story.length ? `<div class="case">
+        <dl class="case-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+        ${story.length ? `<div class="case-story">${story.map(([k, v]) => `<h2>${k}</h2><p>${esc(v)}</p>`).join("")}</div>` : ""}
+      </div>` : ""}
+      <div class="gallery">${imgs}</div>
+      ${p.images.length > GALLERY_FIRST ? `<p class="gallery-more"><button type="button" class="btn btn-line" id="gallery-all">${T("عرض كل الصور", "Show all images")} (${p.images.length})</button></p>` : ""}
+      ${p.behance ? `<p class="gallery-more"><a class="link" href="${p.behance}" target="_blank" rel="noopener">${T("المشروع أيضًا على Behance", "Also on Behance")}</a></p>` : ""}
+      ${similar.length ? `<section class="similar"><h2>${T("مشاريع مشابهة", "Similar projects")}</h2><div class="similar-grid">${similar.map((x) => `<a class="card" href="#/work/${x.id}"><img src="${x.thumb}" alt="${esc(pname(x))}" width="900" height="1200" loading="lazy" decoding="async"><span class="cap"><strong>${esc(pname(x))}</strong><small>${CAT[x.cat]}</small></span></a>`).join("")}</div></section>` : ""}
       <nav class="project-nav" aria-label="${T("مشاريع أخرى", "More projects")}">
         <a href="#/work/${prev.id}"><small>${T("المشروع السابق", "Previous project")}</small><strong>${esc(pname(prev))}</strong></a>
         <a href="#/work/${next.id}"><small>${T("المشروع التالي", "Next project")}</small><strong>${esc(pname(next))}</strong></a>
       </nav>`;
     lbList = p.images;
     $$(".gallery button").forEach((b) => b.addEventListener("click", () => openLb(+b.dataset.k, b)));
+    $("#gallery-all")?.addEventListener("click", (e) => { $$(".gallery button[hidden]").forEach((b) => (b.hidden = false)); e.currentTarget.parentElement.remove(); });
     document.title = `${pname(p)} — O.G Design Studio`;
     return true;
   };
@@ -152,7 +179,7 @@
     const p = P.find((x) => x.id === s.cover) || P.find((x) => x.cat === s.cat);
     return `<a class="space" href="#/work?f=${s.cat}"><img src="${p ? p.thumb : ""}" alt="" width="900" height="1200" loading="lazy" decoding="async"><span class="sp"><strong>${s.title}</strong><small>${s.note}</small></span></a>`;
   }).join("");
-  $$(".chip").forEach((c) => {
+  $$(".chip[data-filter]").forEach((c) => {
     const f = c.dataset.filter, n = f === "all" ? P.length : P.filter((p) => p.cat === f).length;
     c.insertAdjacentHTML("beforeend", `<span class="n" aria-hidden="true">${n}</span>`);
   });
@@ -536,9 +563,9 @@
   /* ---------------- router + curtain transition ---------------- */
   const S = " — O.G Design Studio";
   const TITLES = {
-    home: T("O.G Design Studio — تصميم داخلي وخارجي وإظهار معماري", "O.G Design Studio — Interior, exterior & architectural visualization"),
+    home: T("O.G Design Studio — تصميم داخلي وواجهات وحدائق من فلسطين", "O.G Design Studio — Interior, facade & landscape design from Palestine"),
     work: T("أعمالنا", "Our work") + S, site: T("الإشراف الميداني", "Site supervision") + S, about: T("من نحن", "About us") + S,
-    start: T("ابدأ مشروعك", "Start your project") + S, consult: T("استشارة مدفوعة", "Paid consultation") + S, styles: T("المدارس التصميمية", "Design styles") + S, tips: T("نصائح تصميمية لكل مساحة", "Design tips by space") + S, thanks: T("شكرًا", "Thank you") + S, account: T("حسابي", "My account") + S
+    start: T("ابدأ مشروعك", "Start your project") + S, consult: T("استشارة مدفوعة", "Paid consultation") + S, styles: T("المدارس التصميمية", "Design styles") + S, tips: T("نصائح تصميمية لكل مساحة", "Design tips by space") + S, thanks: T("شكرًا", "Thank you") + S, account: T("حسابي", "My account") + S, services: T("خدماتنا", "Services") + S, contact: T("تواصل معنا", "Contact us") + S, privacy: T("الخصوصية", "Privacy") + S
   };
   let current = null, busy = false, first = true;
   const parse = () => {
@@ -548,7 +575,7 @@
     const q = new URLSearchParams(query || "");
     if (!parts.length) return { view: "home" };
     if (parts[0] === "work" && parts[1]) return { view: "project", id: +parts[1] };
-    if (["work", "site", "about", "start", "consult", "thanks", "styles", "tips", "account"].includes(parts[0])) return { view: parts[0], q };
+    if (["work", "site", "about", "start", "consult", "thanks", "styles", "tips", "account", "services", "contact", "privacy"].includes(parts[0])) return { view: parts[0], q };
     if (["commercial", "exterior", "landscape"].includes(parts[0])) return { view: "spaces", kind: parts[0], q };
     return { view: "home" };
   };
@@ -564,6 +591,11 @@
     if (r.view === "work") applyFilter(r.q?.get("f") || "all");
     if (r.view === "start") Wizard.mount();
     if (r.view === "account") window.Account?.mount();
+    if (r.view === "services") {
+      const sid = r.q?.get("s");
+      $$(".svc-index a").forEach((a) => a.classList.toggle("is-on", a.getAttribute("href").endsWith("s=" + sid)));
+      if (sid) setTimeout(() => $("#svc-" + sid)?.scrollIntoView({ behavior: "smooth", block: "start" }), first ? 300 : 900);
+    }
     if (r.view === "styles" || r.view === "tips") Guide.open(r.view, r.q);
     if (r.view === "spaces") SpaceGuide.open(r.kind, r.q);
     $$(".guide-switch a").forEach((a) => { const on = a.dataset.k === (r.kind || r.view); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
@@ -784,13 +816,13 @@
         })),
         validate: (f) => ({ styles: $$("input[name=styles]:checked", f).length ? "" : T("اختر ستايلًا واحدًا على الأقل.", "Pick at least one style."), palette: f.palette.value ? "" : T("اختر لوحة ألوان.", "Pick a colour palette.") }) },
 
-      { title: T("نماذج أولية بالذكاء الاصطناعي", "AI concept previews"), intro: T("نولّد لك 4 تصورات أولية من اختياراتك، واحدًا تلو الآخر. اختر الأقرب لذوقك بمجرد ظهوره. هذه تصورات إلهام سريعة، والتصميم النهائي يعدّه فريقنا.", "We generate 4 quick concepts from your choices, one after another. Pick the one closest to your taste as soon as it appears. These are fast inspiration previews; our team prepares the final design."), html: () => `
+      { title: T("نماذج أولية بالذكاء الاصطناعي", "AI concept previews"), intro: T("نولّد لك 4 تصورات أولية من اختياراتك، واحدًا تلو الآخر. اختر الأقرب لذوقك بمجرد ظهوره، أو تابع دون انتظار. هذه تصورات إلهام، والتصميم النهائي يعدّه فريقنا.", "We generate 4 quick concepts from your choices, one after another. Pick the one closest to your taste as soon as it appears, or carry on without waiting. These are inspiration previews; our team prepares the final design."), html: () => `
         <div class="concepts" id="concepts"></div>
         <p class="err" id="concept-err" hidden></p>
         <button type="button" class="btn btn-line" id="regen">${T("ولّد تصورات أخرى", "Generate new concepts")}</button>
-        <p class="ai-note">${T("تُولَّد الصور بخدمة ذكاء اصطناعي مجانية تسمح بصورة كل 45 ثانية تقريبًا، فقد تستغرق التصورات الأربعة حتى 3 دقائق.", "Images come from a free AI service that allows about one image every 45 seconds, so all four can take up to 3 minutes.")}</p>`,
+        <p class="ai-note">${T("هذه الخطوة اختيارية. قد تستغرق التصورات الأربعة بضع دقائق، ويمكنك المتابعة وإرسال طلبك دون انتظارها. التصورات للإلهام فقط، والتصميم المهني يعدّه فريقنا لمساحتك الفعلية.", "This step is optional. The four previews can take a few minutes, and you can carry on and send your request without waiting. They are inspiration only; our team makes the professional design for your actual space.")}</p>`,
         after: () => { renderConcepts(false); $("#regen").addEventListener("click", () => renderConcepts(true)); },
-        validate: () => ({ concept: state.concept ? "" : T("اختر التصور الأقرب لك، أو انتظر حتى يكتمل التحميل.", "Pick the concept closest to you, or wait for it to finish loading.") }) },
+        validate: () => ({}) },
 
       { title: T("ملاحظات أخيرة", "Final notes"), intro: T("راجع ملخص طلبك، وأضف أي تفصيل يهمك.", "Review your summary and add anything that matters to you."), html: () => `
         <div class="field"><label for="b-notes">${T("ملاحظات إضافية", "Additional notes")} ${OPTIONAL}</label><textarea id="b-notes" name="notes" rows="5" placeholder="${T("مثال: نحب الإضاءة الدافئة، ونحتاج مساحة تخزين كبيرة في المطبخ…", "e.g. We love warm lighting and need lots of kitchen storage…")}"></textarea></div>
@@ -1003,6 +1035,53 @@
     form.addEventListener("input", (e) => { if (e.target.name) setErr(e.target, ""); });
     form.addEventListener("change", () => collect());
     return { mount() { if (!mounted) { mounted = true; render(0); } } };
+  })();
+
+  /* ---------------- quick request (short path, under a minute) ---------------- */
+  (() => {
+    const box = $("#quick");
+    if (!box) return;
+    const sel = (name, list, label) => `<div class="field"><label for="q-${name}">${label}</label><select id="q-${name}" name="${name}" required><option value="">${T("اختر…", "Choose…")}</option>${list.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("")}</select><p class="err" hidden></p></div>`;
+    box.innerHTML = `<details class="quick-box">
+      <summary><strong>${T("مستعجل؟ أرسل طلبًا سريعًا", "In a hurry? Send a quick request")}</strong><span>${T("أسئلة قليلة تأخذ أقل من دقيقة، ونكمل التفاصيل معك على واتساب.", "A few questions, under a minute. We’ll go through the details on WhatsApp.")}</span></summary>
+      <form id="quick-form" novalidate>
+        <div class="row2">
+          ${sel("spaceType", B.spaceTypes.map(([a, , e]) => [a, T(a, e)]), T("نوع المشروع", "Project type"))}
+          ${sel("service", B.services.map(([, a, , e]) => [a, T(a, e)]), T("الخدمة المطلوبة", "Service"))}
+        </div>
+        <div class="row2">
+          ${sel("country", B.countries.map(([a, e]) => [a, T(a, e)]), T("الدولة أو المنطقة", "Country or region"))}
+          <div class="field"><label for="q-area">${T("المساحة التقريبية (م²)", "Approximate area (m²)")}</label><input id="q-area" name="area" type="number" inputmode="numeric" min="5" max="20000" placeholder="${T("مثال: 180", "e.g. 180")}"><p class="err" hidden></p></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="q-name">${T("الاسم", "Name")}</label><input id="q-name" name="name" autocomplete="name" required><p class="err" hidden></p></div>
+          <div class="field"><label for="q-wa">${T("رقم واتساب مع المقدمة", "WhatsApp number with country code")}</label><input id="q-wa" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required placeholder="+970 59…"><p class="err" hidden></p></div>
+        </div>
+        <button class="btn btn-solid" type="submit">${T("أرسل الطلب السريع", "Send quick request")}</button>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </details>`;
+    const f = $("#quick-form");
+    const err = (el, m) => { const e = el.closest(".field").querySelector(".err"); e.textContent = m; e.hidden = !m; el.setAttribute("aria-invalid", m ? "true" : "false"); };
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const checks = [[f.spaceType, f.spaceType.value ? "" : T("اختر نوع المشروع.", "Pick the project type.")], [f.service, f.service.value ? "" : T("اختر الخدمة.", "Pick a service.")],
+        [f.country, f.country.value ? "" : T("اختر الدولة.", "Pick the country.")], [f.area, +f.area.value >= 5 ? "" : T("اكتب المساحة بالأمتار المربعة.", "Enter the area in square metres.")],
+        [f.name, f.name.value.trim().length >= 2 ? "" : T("اكتب اسمك.", "Enter your name.")], [f.whatsapp, /^\+?[\d\s-]{9,16}$/.test(f.whatsapp.value.trim()) ? "" : T("اكتب رقم واتساب صحيح مع مقدمة الدولة.", "Enter a valid WhatsApp number with country code.")]];
+      checks.forEach(([el, m]) => err(el, m));
+      const bad = checks.find(([, m]) => m);
+      if (bad) { bad[0].focus(); return; }
+      const d = { type: "brief", name: f.name.value.trim(), whatsapp: f.whatsapp.value.trim(), spaceType: f.spaceType.value, service: f.service.value, country: f.country.value, area: f.area.value, notes: T("طلب سريع من الموقع", "Quick request from the website") };
+      const btn = $("button[type=submit]", f), st = $(".form-status", f);
+      btn.disabled = true;
+      const wa = T(`مرحبًا O.G Design، أرسلت طلبًا سريعًا.\nالاسم: ${d.name}\nالمشروع: ${d.spaceType}، ${d.area} م²\nالخدمة: ${d.service}\nالدولة: ${d.country}`, `Hello O.G Design, I sent a quick request.\nName: ${d.name}\nProject: ${DICT[d.spaceType] || d.spaceType}, ${d.area} m²\nService: ${DICT[d.service] || d.service}\nCountry: ${DICT[d.country] || d.country}`);
+      try {
+        await send(d);
+        f.reset();
+        goThanks(T("وصلنا طلبك.", "We’ve received your request."), T("نتواصل معك على واتساب خلال يوم عمل لنكمل التفاصيل.", "We’ll contact you on WhatsApp within one working day to go through the details."), wa);
+      } catch (er) { st.innerHTML = failMsg(er, T("الإرسال", "Sending")) + waBtn(wa); }
+      finally { btn.disabled = false; }
+    });
   })();
 
   route();

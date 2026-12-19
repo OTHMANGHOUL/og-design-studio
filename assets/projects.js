@@ -4,6 +4,12 @@ window.PROJECTS = [
  "en": "Ali Bani Jaber Apartment",
  "ar": "شقة علي بني جابر",
  "cat": "residential",
+ "info": {
+  "style": {"ar": "مينيماليزم دافئ", "en": "Warm minimalism"},
+  "scope": {"ar": "تصميم داخلي متكامل: المعيشة، السفرة، المطبخ، المجلس، غرف النوم، الحمّامات، ومخططات تنفيذية", "en": "Complete interior design: living, dining, kitchen, majlis, bedrooms, bathrooms, and shop drawings"},
+  "materials": {"ar": "خشب داكن، حجر هادئ، وإضاءة مخفية", "en": "Dark wood, calm stone and hidden lighting"},
+  "story": {"ar": "تصميم داخلي متكامل لشقة سكنية لعائلة، بأسلوب مينيماليزم دافئ: خشب داكن، حجر هادئ، وإضاءة مخفية تصنع أجواء كل غرفة.", "en": "A complete interior design for a family apartment in warm minimalism: dark wood, calm stone and hidden light that sets the mood in every room."}
+ },
  "thumb": "assets/work/30/thumb.webp",
  "ratio": 1.3333,
  "images": [

@@ -28,7 +28,7 @@
 
   /* theme */
   const meta = document.querySelector('meta[name="theme-color"]');
-  const syncMeta = () => meta && meta.setAttribute("content", d.dataset.theme === "dark" ? "#0b0b0b" : "#ffffff");
+  const syncMeta = () => meta && meta.setAttribute("content", d.dataset.theme === "dark" ? "#111210" : "#f7f5f0");
   syncMeta();
   document.getElementById("theme-btn").addEventListener("click", () => {
     const next = d.dataset.theme === "dark" ? "light" : "dark";
