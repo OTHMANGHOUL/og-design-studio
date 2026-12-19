@@ -14,7 +14,5 @@ window.OG_CONFIG = {
   },
   consultPriceUSD: 100,
   // chat assistant: concept images through the backend (Cloudflare Workers AI)
-  imageGen: true,
-  // Free AI image engine (no key). Images carry the provider's small watermark.
-  aiImageBase: "https://image.pollinations.ai/prompt/"
+  imageGen: true
 };

@@ -853,6 +853,7 @@
 
     /* --- AI concepts --- */
     const en = (list, ar) => (list.find(([a]) => a === ar) || [, ""])[1];
+    const ANGLES = ["wide angle view from the entrance", "eye-level corner view", "symmetrical frontal view toward the main wall", "three-quarter view from the seating area"];
     const buildPrompts = () => {
       const styles = B.styles.filter((s) => (state.styles || []).includes(s.id));
       const pal = B.palettes.find((p) => p.id === state.palette);
@@ -866,51 +867,73 @@
       const out = [];
       for (let i = 0; i < 4; i++) {
         const st = styles[i % styles.length] || B.styles[0];
-        out.push(`${views[i % views.length]}, ${st.prompt}, ${pal ? pal.prompt : ""}, about ${state.area || 150} square meters, photorealistic architectural visualization, corona render, natural daylight, wide angle, high detail`);
+        out.push(`${views[i % views.length]}, ${st.prompt}, ${pal ? pal.prompt : ""}, about ${state.area || 150} square meters, photorealistic architectural visualization, corona render, natural daylight, ${ANGLES[i]}, high detail`);
       }
       return out;
     };
     let genRun = 0;
+    const conceptImgs = {}; // prompt -> data URL, kept in memory only (the picked one is saved in state)
+    // one concept through the backend (Cloudflare Workers AI); errors: limit | busy | upstream | network
+    const genConcept = async (prompt) => {
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 60000);
+      try {
+        const r = await fetch(C.endpoint, { method: "POST", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ type: "concept", sid: state.sid, prompt }), signal: ctl.signal });
+        const d = await r.json();
+        return d && d.ok && d.image ? { image: d.image } : { error: (d && d.error) || "upstream" };
+      } catch (_) { return { error: "network" }; } finally { clearTimeout(timer); }
+    };
     function renderConcepts(fresh) {
       const box = $("#concepts"); if (!box) return;
-      if (fresh || !state.conceptSet) {
-        const seed = Math.floor(Math.random() * 1e6);
-        state.conceptSet = buildPrompts().map((p, i) => `${C.aiImageBase}${encodeURIComponent(p)}?width=1024&height=768&nologo=true&model=flux&seed=${seed + i}`);
-        state.concept = "";
+      if (!state.sid) state.sid = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      // older saved sets held image URLs from the previous engine: start a fresh set
+      if (fresh || !state.conceptSet || state.conceptSet.some((p) => /^https?:/.test(p))) {
+        state.conceptSet = buildPrompts();
+        state.concept = ""; state.conceptIdx = -1;
         save();
       }
-      box.innerHTML = state.conceptSet.map((url, i) => `
-        <button type="button" class="concept" aria-pressed="${state.concept === url}" aria-label="${T("التصور", "Concept")} ${i + 1}" data-url="${esc(url)}">
+      if (state.concept && state.conceptIdx >= 0 && !conceptImgs[state.conceptSet[state.conceptIdx]]) conceptImgs[state.conceptSet[state.conceptIdx]] = state.concept;
+      box.innerHTML = state.conceptSet.map((p, i) => `
+        <button type="button" class="concept" aria-pressed="${state.conceptIdx === i && !!state.concept}" aria-label="${T("التصور", "Concept")} ${i + 1}" data-i="${i}">
           <span class="loading">${T("في الدور…", "In the queue…")}</span><img alt="${T(`تصور أولي ${i + 1} مولّد بالذكاء الاصطناعي`, `AI-generated concept ${i + 1}`)}" width="1024" height="768"><span class="pick">${T("اخترته", "Selected")}</span>
         </button>`).join("");
       const run = ++genRun; // cancels an older queue when the client regenerates
       const btns = $$(".concept", box);
+      const show = async (b, url) => {
+        const img = $("img", b);
+        img.src = url;
+        await Promise.race([img.decode().catch(() => {}), new Promise((ok) => setTimeout(ok, 1500))]); // decode can stall in background tabs
+        img.classList.add("loaded");
+        const m = $(".loading", b);
+        if (m) m.hidden = true;
+      };
       (async () => {
         for (const b of btns) {
-          const img = $("img", b), msg = $(".loading", b);
-          for (let tries = 0; tries < 6 && run === genRun; tries++) {
-            try {
-              msg.textContent = T("جارٍ التوليد…", "Generating…");
-              const r = await fetch(b.dataset.url);
-              if (r.ok && /^image\//.test(r.headers.get("content-type") || "")) {
-                img.src = URL.createObjectURL(await r.blob());
-                await img.decode().catch(() => {});
-                img.classList.add("loaded"); msg.remove();
-                break;
-              }
-            } catch (_) { /* network hiccup: wait and retry */ }
-            // free engine allows about one image every 45 s per visitor
-            for (let s = 46; s > 0 && run === genRun; s--) { msg.textContent = T(`في الانتظار… التصور التالي خلال ${s} ث`, `Waiting… next concept in ${s}s`); await new Promise((ok) => setTimeout(ok, 1000)); }
+          const prompt = state.conceptSet[+b.dataset.i], msg = $(".loading", b);
+          if (conceptImgs[prompt]) { await show(b, conceptImgs[prompt]); continue; }
+          let res = null;
+          for (let tries = 0; tries < 3 && run === genRun; tries++) {
+            msg.textContent = T("جارٍ التوليد…", "Generating…");
+            res = await genConcept(prompt);
+            if (run !== genRun) return;
+            if (res.image || res.error === "limit") break;
+            for (let s = 6; s > 0 && run === genRun; s--) { msg.textContent = T(`نعيد المحاولة خلال ${s} ث`, `Retrying in ${s}s`); await new Promise((ok) => setTimeout(ok, 1000)); }
           }
           if (run !== genRun) return;
-          if (!img.classList.contains("loaded")) msg.textContent = T("تعذّر التوليد الآن. اضغط «ولّد تصورات أخرى» بعد قليل.", "Couldn’t generate right now. Press “Generate new concepts” in a moment.");
+          if (res && res.image) { conceptImgs[prompt] = res.image; await show(b, res.image); continue; }
+          msg.textContent = res && res.error === "limit"
+            ? T("وصلت للحد المتاح من التصورات. اختر من الموجود أو أكمل بدون تصور.", "You've reached the concept limit. Pick one of these or continue without a concept.")
+            : T("تعذّر التوليد الآن. اضغط «ولّد تصورات أخرى» بعد قليل.", "Couldn’t generate right now. Press “Generate new concepts” in a moment.");
+          if (res && res.error === "limit") return;
         }
       })();
       btns.forEach((b) => {
         const img = $("img", b);
         b.addEventListener("click", () => {
           if (!img.classList.contains("loaded")) return;
-          state.concept = b.dataset.url; save();
+          state.conceptIdx = +b.dataset.i;
+          state.concept = conceptImgs[state.conceptSet[state.conceptIdx]] || img.src;
+          save();
           $$(".concept", box).forEach((x) => x.setAttribute("aria-pressed", x === b));
           $("#concept-err").hidden = true;
         });
@@ -930,7 +953,8 @@
         garden: state.garden, neighbors: state.neighbors, facing: state.facing || "", occupants: state.occupants || "",
         country: state.country, city: state.city, address: state.address, mapLink: state.mapLink || "", siteNature: list(state.siteNature),
         stage: state.stage, timeline: state.timeline, budget: state.budget || "", plans: state.plans || "",
-        styles: list(styles), palette: pal ? pal.ar : "", concept: state.concept || "", notes: state.notes || ""
+        styles: list(styles), palette: pal ? pal.ar : "", concept: /^https?:/.test(state.concept || "") ? state.concept : "", notes: state.notes || "",
+        conceptImage: /^data:image\//.test(state.concept || "") ? state.concept : "" // saved to Drive by the backend
       };
     }
     // what the visitor sees, in their language
