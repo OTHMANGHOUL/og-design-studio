@@ -1,7 +1,7 @@
 /* O.G Design Studio service worker: makes the site installable and fast offline for the app shell.
    Pages and assets: network first, cached copy when offline. The backend (script.google.com) is never cached. */
-const CACHE = "og-v29";
-const SHELL = ["./", "index.html", "assets/css/style.css?v=29", "assets/js/app.js?v=29", "assets/js/account.js?v=29", "assets/config.js?v=29", "assets/og_mono_black.png", "assets/app/icon-192.png"];
+const CACHE = "og-v30";
+const SHELL = ["./", "index.html", "assets/css/style.css?v=30", "assets/js/app.js?v=30", "assets/js/account.js?v=30", "assets/config.js?v=30", "assets/og_mono_black.png", "assets/app/icon-192.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));

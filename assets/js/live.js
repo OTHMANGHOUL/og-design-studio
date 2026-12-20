@@ -10,7 +10,8 @@
   const ctx = cv.getContext("2d");
   let W = 0, H = 0, dpr = 1, dots = [], t0 = performance.now();
   const mouse = { x: -9999, y: -9999, tx: -9999, ty: -9999, active: false };
-  const GAP = 34;
+  const coarse = matchMedia("(pointer: coarse)").matches;
+  const GAP = coarse ? 42 : 34; // fewer points on phones
   function size() {
     dpr = Math.min(2, window.devicePixelRatio || 1);
     W = innerWidth; H = innerHeight;
@@ -20,7 +21,11 @@
     for (let y = GAP / 2; y < H + GAP; y += GAP)
       for (let x = GAP / 2; x < W + GAP; x += GAP) dots.push({ x, y, ox: x, oy: y });
   }
+  let last = 0;
   function frame(now) {
+    // phones: ~30fps is plenty for a background and saves battery and scroll smoothness
+    if (coarse && now - last < 32) { raf = requestAnimationFrame(frame); return; }
+    last = now;
     const t = (now - t0) / 1000;
     // ease the pointer; drift on its own when idle or on touch screens
     if (!mouse.active) { mouse.tx = W * (0.5 + 0.32 * Math.sin(t * 0.23)); mouse.ty = H * (0.5 + 0.28 * Math.cos(t * 0.31)); }
@@ -131,18 +136,32 @@
   const countIO = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) return; countIO.unobserve(e.target);
     const el = e.target, to = +el.dataset.countTo;
-    if (reduce || !window.gsap) { el.textContent = nf.format(to); return; }
-    const o = { v: 0 }; gsap.to(o, { v: to, duration: 2.2, ease: "power3.out", onUpdate: () => (el.textContent = nf.format(Math.round(o.v))) });
-  }), { threshold: .4 });
+    if (!window.gsap) { el.textContent = nf.format(to); return; }
+    // counting numbers are not a motion trigger, so they run with reduced motion too (just shorter)
+    const o = { v: 0 }; gsap.to(o, { v: to, duration: reduce ? 1.2 : 2.2, ease: "power3.out", onUpdate: () => (el.textContent = nf.format(Math.round(o.v))) });
+  }), { threshold: .25 });
   $$("[data-count-to]").forEach((el) => countIO.observe(el));
 
   /* ---------- videos: play only when visible ---------- */
+  // muted footage plays when visible; if the phone blocks autoplay (low power mode), show a play button
+  const box = (v) => v.closest(".vplay");
+  const sync = (v) => { const b = box(v); if (b) b.classList.toggle("is-paused", v.paused); };
   const vidIO = new IntersectionObserver((es) => es.forEach((e) => {
     const v = e.target;
-    if (reduce) { v.pause(); return; }
-    e.isIntersecting ? v.play().catch(() => {}) : v.pause();
-  }), { threshold: .15 });
-  $$("video").forEach((v) => { v.removeAttribute("autoplay"); v.pause(); vidIO.observe(v); });
+    if (!e.isIntersecting) { v.pause(); return; }
+    if (v.dataset.userPaused) return;
+    v.muted = true;
+    v.play().catch(() => sync(v));
+  }), { threshold: .2 });
+  $$("video").forEach((v) => {
+    v.removeAttribute("autoplay"); v.muted = true; v.pause(); vidIO.observe(v);
+    ["play", "pause", "playing"].forEach((ev) => v.addEventListener(ev, () => sync(v)));
+    const b = box(v);
+    b?.querySelector(".vbtn")?.addEventListener("click", () => {
+      if (v.paused) { delete v.dataset.userPaused; v.play().catch(() => {}); }
+      else { v.dataset.userPaused = "1"; v.pause(); }
+    });
+  });
 
   /* ---------- scroll parallax (hero, spaces, teaser videos) ---------- */
   if (!reduce && window.gsap) {
@@ -152,7 +171,7 @@
       const y = scrollY;
       const hero = document.querySelector('[data-view="home"]:not([hidden]) .hero-slides');
       if (hero && y < innerHeight * 1.2) hero.style.transform = `translate3d(0, ${y * 0.25}px, 0)`;
-      $$('.view:not([hidden]) .site-teaser-media video, .view:not([hidden]) .space img').forEach((el) => {
+      $$('.view:not([hidden]) .space img').forEach((el) => {
         const r = el.parentElement.getBoundingClientRect();
         if (r.bottom < 0 || r.top > innerHeight) return;
         const p = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
@@ -166,11 +185,12 @@
   window.Live = {
     onView(view) {
       window.__hideLens?.();
-      if (reduce || !window.gsap) return;
-      // page headline rises in
-      const h = document.querySelector(`[data-view="${view}"] .page-head h1, [data-view="${view}"] .project-head h1, [data-view="${view}"] .consult-intro h1, [data-view="${view}"] .thanks h1`);
-      if (h) gsap.fromTo(h, { yPercent: 60, opacity: 0, clipPath: "inset(0 0 100% 0)" }, { yPercent: 0, opacity: 1, clipPath: "inset(0 0 0% 0)", duration: 1, ease: "expo.out", delay: .25 });
+      if (!window.gsap) return;
       $$(`[data-view="${view}"] [data-count-to]`).forEach((el) => countIO.observe(el));
+      const h = document.querySelector(`[data-view="${view}"] .page-head h1, [data-view="${view}"] .project-head h1, [data-view="${view}"] .consult-intro h1, [data-view="${view}"] .thanks h1`);
+      if (h && reduce) { gsap.fromTo(h, { opacity: 0 }, { opacity: 1, duration: .5, delay: .1 }); return; }
+      // page headline rises in
+      if (h) gsap.fromTo(h, { yPercent: 60, opacity: 0, clipPath: "inset(0 0 100% 0)" }, { yPercent: 0, opacity: 1, clipPath: "inset(0 0 0% 0)", duration: 1, ease: "expo.out", delay: .25 });
     }
   };
 })();

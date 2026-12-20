@@ -94,7 +94,7 @@
     const tick = () => { frames[f].classList.remove("on"); f = (f + 1) % frames.length; frames[f].classList.add("on"); };
     const io = new IntersectionObserver(([e]) => {
       clearInterval(timer);
-      if (e.isIntersecting && !reduce) timer = setInterval(tick, 4200);
+      if (e.isIntersecting) timer = setInterval(tick, reduce ? 6000 : 4200);
     }, { threshold: .25 });
     io.observe(box);
   })();
@@ -600,7 +600,7 @@
     if (r.view === "styles" || r.view === "tips") Guide.open(r.view, r.q);
     if (r.view === "spaces") SpaceGuide.open(r.kind, r.q);
     $$(".guide-switch a").forEach((a) => { const on = a.dataset.k === (r.kind || r.view); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     current = r.view;
     if (!first) $("#main").focus({ preventScroll: true });
     revealView(r.view);
@@ -611,22 +611,33 @@
   const curtain = $(".curtain"), curtainLogo = $(".curtain img");
   const route = () => {
     const r = parse();
-    if (first || !hasGsap()) { show(r); if (first) intro(); first = false; return; }
-    if (busy) { gsap.killTweensOf([curtain, curtainLogo]); }
+    if (first || !window.gsap) { show(r); if (first) intro(); first = false; return; }
+    const main = $("#main");
+    gsap.killTweensOf([curtain, curtainLogo, main]);
+    if (reduce) {
+      // reduced motion: a calm cross-fade instead of the sweeping curtain
+      gsap.timeline().to(main, { opacity: 0, duration: .16, ease: "power1.out" }).add(() => show(r)).to(main, { opacity: 1, duration: .3, ease: "power1.out" });
+      return;
+    }
+    // phones get a shorter, lighter sweep so navigation feels instant
+    const phone = matchMedia("(max-width: 760px)").matches;
+    const dIn = phone ? .3 : .42, dOut = phone ? .38 : .5;
     busy = true;
     gsap.timeline({ onComplete: () => { busy = false; gsap.set(curtain, { visibility: "hidden" }); } })
       .set(curtain, { y: 0, yPercent: 100, visibility: "visible" })
-      .to(curtain, { yPercent: 0, duration: .42, ease: "power3.inOut" })
-      .to(curtainLogo, { opacity: 1, duration: .18 }, "-=.12")
+      .to(curtain, { yPercent: 0, duration: dIn, ease: "power3.inOut" })
+      .to(curtainLogo, { opacity: 1, duration: .14 }, "-=.1")
       .add(() => show(r))
-      .to(curtainLogo, { opacity: 0, duration: .15 }, "+=.08")
-      .to(curtain, { yPercent: -100, duration: .5, ease: "power3.inOut" }, "<");
+      .to(curtainLogo, { opacity: 0, duration: .12 }, phone ? "+=.02" : "+=.08")
+      .to(curtain, { yPercent: -100, duration: dOut, ease: "power3.inOut" }, "<")
+      .fromTo(main, { y: phone ? 18 : 28, opacity: .4 }, { y: 0, opacity: 1, duration: phone ? .45 : .6, ease: "power3.out", clearProps: "transform,opacity" }, "<.12");
   };
   window.addEventListener("hashchange", route);
 
   /* ---------------- motion ---------------- */
   function intro() {
-    if (!hasGsap() || current !== "home") return;
+    if (!window.gsap || current !== "home") return;
+    if (reduce) { gsap.from(".hero-title, .hero-sub, .hero-actions", { opacity: 0, duration: .6, stagger: .08, ease: "power1.out" }); return; }
     gsap.timeline()
       .from(".hero-slides", { scale: 1.18, duration: 1.8, ease: "expo.out" })
       .from(".hero-media", { clipPath: "inset(18% 12% 18% 12%)", duration: 1.3, ease: "expo.inOut" }, 0)
@@ -635,15 +646,15 @@
   }
   let io;
   function revealView(view) {
-    if (!hasGsap() || !("IntersectionObserver" in window)) return;
+    if (!window.gsap || !("IntersectionObserver" in window)) return;
     io?.disconnect();
     const items = $$(`[data-view="${view}"] .block h2, [data-view="${view}"] .featured .card, [data-view="${view}"] .services li, [data-view="${view}"] .process li, [data-view="${view}"] .cta-band > *, [data-view="${view}"] .ceo-body > *, [data-view="${view}"] .space, [data-view="${view}"] .site-teaser-copy > *, [data-view="${view}"] .reels figure, [data-view="${view}"] .field-grid button, [data-view="${view}"] .style-item, [data-view="${view}"] .tip`);
-    gsap.set(items, { opacity: 0, y: 26 });
+    gsap.set(items, { opacity: 0, y: reduce ? 0 : 26 });
     io = new IntersectionObserver((entries) => {
       const vis = entries.filter((e) => e.isIntersecting).map((e) => e.target);
       if (!vis.length) return;
       vis.forEach((el) => io.unobserve(el));
-      gsap.to(vis, { opacity: 1, y: 0, duration: .8, stagger: .07, ease: "power3.out" });
+      gsap.to(vis, { opacity: 1, y: 0, duration: reduce ? .5 : .8, stagger: .07, ease: "power3.out" });
     }, { rootMargin: "0px 0px -8% 0px" });
     items.forEach((el) => io.observe(el));
   }
